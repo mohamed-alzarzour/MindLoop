@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Builds
+dist/
+.next/
+out/
+build/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+apps/*/.env
+apps/*/.env.local
+apps/*/.env.*.local
+
+# Uploads & Logs
+apps/api/uploads/*
+!apps/api/uploads/.gitkeep
+*.log
+npm-debug.log*
+
+# OS / IDE
+.DS_Store
+.directory
+Thumbs.db
+.vscode/
+.idea/
+
+# Local-only archives & design mockups (excluded from Git)
+_legacy/
+صور/

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#F43F5E"/>
+      <stop offset="55%" stop-color="#4C1D95"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </radialGradient>
+    <linearGradient id="scarf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <!-- Shoulders + Glowing Neon Scarf -->
+  <path d="M84 400 C98 318 142 290 200 290 C258 290 302 318 316 400 Z" fill="#1E293B"/>
+  <path d="M116 296 Q200 342 284 296 L296 346 Q200 384 104 346 Z" fill="url(#scarf)"/>
+  <!-- Cat Ears -->
+  <polygon points="104,174 114,68 184,126" fill="#1E1B4B"/>
+  <polygon points="120,152 126,94 166,128" fill="#FB7185"/>
+  <polygon points="296,174 286,68 216,126" fill="#1E1B4B"/>
+  <polygon points="280,152 274,94 234,128" fill="#FB7185"/>
+  <!-- Sleek Cat Head -->
+  <ellipse cx="200" cy="204" rx="102" ry="92" fill="#1E1B4B"/>
+  <!-- Glowing Turquoise Eyes -->
+  <ellipse cx="156" cy="196" rx="22" ry="20" fill="#2DD4BF"/>
+  <ellipse cx="156" cy="196" rx="9" ry="16" fill="#0F172A"/>
+  <circle cx="163" cy="188" r="5" fill="#FFF"/>
+  <ellipse cx="244" cy="196" rx="22" ry="20" fill="#2DD4BF"/>
+  <ellipse cx="244" cy="196" rx="9" ry="16" fill="#0F172A"/>
+  <circle cx="251" cy="188" r="5" fill="#FFF"/>
+  <!-- Whiskers -->
+  <g stroke="#94A3B8" stroke-width="3.5" stroke-linecap="round">
+    <line x1="88" y1="222" x2="132" y2="226"/><line x1="84" y1="242" x2="132" y2="238"/>
+    <line x1="312" y1="222" x2="268" y2="226"/><line x1="316" y1="242" x2="268" y2="238"/>
+  </g>
+  <!-- Cute Nose & Smile -->
+  <polygon points="190,226 210,226 200,240" fill="#FB7185"/>
+  <path d="M180 250 Q190 262 200 250 Q210 262 220 250" stroke="#F8FAFC" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+  <!-- Star Gem Forehead -->
+  <polygon points="200,132 206,146 220,152 206,158 200,172 194,158 180,152 194,146" fill="#FDE047"/>
+</svg>

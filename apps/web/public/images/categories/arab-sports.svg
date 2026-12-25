@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#052E2B"/>
+      <stop offset="50%" stop-color="#0A4F3C"/>
+      <stop offset="100%" stop-color="#1E1B3A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#FDE047" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#10B981" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#052E2B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="45%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="beamL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#A7F3D0" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#A7F3D0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="beamR" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#FDE68A" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#glow)"/>
+  <!-- Stadium floodlight beams -->
+  <polygon points="90,0 380,450 200,450 0,80" fill="url(#beamL)"/>
+  <polygon points="710,0 800,80 600,450 420,450" fill="url(#beamR)"/>
+  <!-- Modern Middle Eastern Stadium Silhouette -->
+  <path d="M0 370 Q200 315 400 330 Q600 315 800 370 L800 450 L0 450 Z" fill="#041E1D" opacity="0.9"/>
+  <path d="M90 365 Q240 295 400 305 Q560 295 710 365" stroke="#34D399" stroke-width="3" opacity="0.55"/>
+  <ellipse cx="400" cy="395" rx="280" ry="38" fill="#10B981" opacity="0.18"/>
+  <!-- Stylized Golden Falcon Wings behind Trophy -->
+  <path d="M400 245 C330 220 230 165 165 115 C220 135 280 155 325 180 C265 165 205 155 155 158 C215 182 275 198 320 218 C275 215 225 212 185 222 C245 242 315 258 370 265 Z" fill="url(#gold)" opacity="0.88"/>
+  <path d="M400 245 C470 220 570 165 635 115 C580 135 520 155 475 180 C535 165 595 155 645 158 C585 182 525 198 480 218 C525 215 575 212 615 222 C555 242 485 258 430 265 Z" fill="url(#gold)" opacity="0.88"/>
+  <!-- Championship Golden Trophy -->
+  <path d="M335 128 H465 L448 228 C442 260 422 278 400 282 C378 278 358 260 352 228 Z" fill="url(#gold)"/>
+  <path d="M352 142 H398 L392 252 C375 246 364 232 360 212 Z" fill="#FEF9C3" opacity="0.45"/>
+  <!-- Trophy Handles -->
+  <path d="M338 148 C295 150 292 212 346 220" stroke="url(#gold)" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <path d="M462 148 C505 150 508 212 454 220" stroke="url(#gold)" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <!-- Trophy Stem & Pedestal -->
+  <rect x="382" y="278" width="36" height="52" rx="8" fill="url(#gold)"/>
+  <path d="M342 330 H458 L472 366 H328 Z" fill="url(#gold)"/>
+  <rect x="315" y="366" width="170" height="22" rx="10" fill="#78350F"/>
+  <rect x="352" y="342" width="96" height="12" rx="6" fill="#FEF08A" opacity="0.65"/>
+  <!-- Glowing Star Crest on Trophy -->
+  <polygon points="400,162 411,186 437,189 418,206 423,232 400,219 377,232 382,206 363,189 389,186" fill="#065F46"/>
+  <polygon points="400,171 408,188 426,190 413,202 416,220 400,211 384,220 387,202 374,190 392,188" fill="#FEF08A"/>
+  <!-- Floating Celebration Sparks -->
+  <g fill="#FDE047">
+    <circle cx="235" cy="95" r="5"/><circle cx="565" cy="88" r="6"/><circle cx="145" cy="240" r="4"/>
+    <circle cx="655" cy="235" r="5"/><circle cx="310" cy="82" r="4"/><circle cx="495" cy="78" r="4"/>
+  </g>
+  <g fill="#34D399" opacity="0.9">
+    <circle cx="195" cy="185" r="4"/><circle cx="605" cy="175" r="4"/><circle cx="270" cy="300" r="5"/><circle cx="535" cy="302" r="5"/>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mindloop-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mindloop
+      POSTGRES_PASSWORD: mindloop_dev_password
+      POSTGRES_DB: mindloop
+    ports:
+      - "5433:5432"
+    volumes:
+      - mindloop_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mindloop -d mindloop"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mindloop_pgdata:

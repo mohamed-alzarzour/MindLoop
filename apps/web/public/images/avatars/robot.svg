@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#1E40AF"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </radialGradient>
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <!-- Antenna -->
+  <line x1="200" y1="54" x2="200" y2="106" stroke="url(#gold)" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="200" cy="48" r="18" fill="url(#gold)"/>
+  <!-- Robot Torso -->
+  <path d="M98 400 C106 322 142 292 200 292 C258 292 294 322 302 400 Z" fill="url(#shell)"/>
+  <circle cx="200" cy="352" r="24" fill="#0F172A" stroke="url(#gold)" stroke-width="5"/>
+  <polygon points="196,336 212,336 202,350 212,350 192,370 198,354 188,354" fill="#38BDF8"/>
+  <!-- Robot Ear Sensors -->
+  <rect x="68" y="168" width="26" height="64" rx="13" fill="url(#gold)"/>
+  <rect x="306" y="168" width="26" height="64" rx="13" fill="url(#gold)"/>
+  <!-- Sleek White Robot Head -->
+  <rect x="92" y="104" width="216" height="178" rx="68" fill="url(#shell)" stroke="#94A3B8" stroke-width="5"/>
+  <!-- Dark LED Face Screen -->
+  <rect x="118" y="136" width="164" height="114" rx="40" fill="#0F172A"/>
+  <!-- Expressive Glowing Cyan LED Eyes -->
+  <path d="M144 192 Q164 166 184 192" stroke="#22D3EE" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <path d="M216 192 Q236 166 256 192" stroke="#22D3EE" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <!-- Happy LED Smile -->
+  <path d="M174 220 Q200 240 226 220" stroke="#FDE047" stroke-width="8" stroke-linecap="round" fill="none"/>
+</svg>

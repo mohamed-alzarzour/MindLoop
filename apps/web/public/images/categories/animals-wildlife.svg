@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F766E"/>
+      <stop offset="48%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="46%" r="36%">
+      <stop offset="0%" stop-color="#FEF9C3"/>
+      <stop offset="55%" stop-color="#FDE047" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#F97316" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mane" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sky)"/>
+  <circle cx="400" cy="210" r="155" fill="url(#sun)"/>
+  <circle cx="400" cy="210" r="78" fill="#FEF08A" opacity="0.92"/>
+  <!-- Soaring Golden Eagle -->
+  <path d="M185 110 C225 82 268 95 290 122 C312 95 352 84 395 106 C348 112 318 128 290 150 C262 128 230 112 185 110 Z" fill="#1C1917" opacity="0.88"/>
+  <!-- Tropical Leaves Corners -->
+  <g fill="#064E3B" opacity="0.88">
+    <path d="M0 0 C95 15 155 75 180 155 C115 130 55 85 0 105 Z"/>
+    <path d="M0 60 C70 90 110 145 120 220 C68 190 25 155 0 175 Z"/>
+    <path d="M800 0 C705 15 645 75 620 155 C685 130 745 85 800 105 Z"/>
+    <path d="M800 60 C730 90 690 145 680 220 C732 190 775 155 800 175 Z"/>
+  </g>
+  <!-- Lush Savanna & Emerald Hills -->
+  <path d="M0 320 Q180 255 390 310 Q600 265 800 315 L800 450 L0 450 Z" fill="#065F46"/>
+  <path d="M0 360 Q250 305 500 355 Q660 330 800 365 L800 450 L0 450 Z" fill="#047857"/>
+  <!-- Sparkling River & Leaping Dolphin -->
+  <path d="M480 450 Q590 360 800 375 L800 450 Z" fill="url(#water)" opacity="0.92"/>
+  <path d="M575 355 C585 302 645 278 688 308 C705 320 712 342 706 355 C694 338 672 332 652 338 C634 344 622 362 612 376 C600 366 590 360 575 355 Z" fill="#E0F2FE"/>
+  <path d="M625 292 L642 272 L648 296 Z" fill="#BAE6FD"/>
+  <!-- Stylized Majestic Lion Portrait (Center-Left Hero) -->
+  <g transform="translate(270, 155)">
+    <!-- Mane -->
+    <path d="M130 8 L156 26 L188 22 L202 52 L232 66 L228 98 L248 126 L226 154 L230 186 L198 198 L184 228 L152 224 L130 246 L108 224 L76 228 L62 198 L30 186 L34 154 L12 126 L32 98 L28 66 L58 52 L72 22 L104 26 Z" fill="url(#mane)"/>
+    <!-- Ears -->
+    <circle cx="80" cy="68" r="22" fill="#FBBF24"/>
+    <circle cx="80" cy="68" r="11" fill="#B45309"/>
+    <circle cx="180" cy="68" r="22" fill="#FBBF24"/>
+    <circle cx="180" cy="68" r="11" fill="#B45309"/>
+    <!-- Face -->
+    <ellipse cx="130" cy="128" rx="68" ry="64" fill="#FCD34D"/>
+    <ellipse cx="130" cy="148" rx="44" ry="34" fill="#FEF3C7"/>
+    <!-- Eyes -->
+    <ellipse cx="104" cy="112" rx="10" ry="12" fill="#1C1917"/>
+    <circle cx="107" cy="108" r="3.5" fill="#FFF"/>
+    <ellipse cx="156" cy="112" rx="10" ry="12" fill="#1C1917"/>
+    <circle cx="159" cy="108" r="3.5" fill="#FFF"/>
+    <!-- Nose & Smile -->
+    <path d="M114 134 H146 L130 152 Z" fill="#78350F"/>
+    <path d="M130 152 V164 M114 164 Q130 176 146 164" stroke="#78350F" stroke-width="4" stroke-linecap="round" fill="none"/>
+  </g>
+  <!-- Colorful Tropical Parrot Accent -->
+  <g transform="translate(105, 220)">
+    <ellipse cx="42" cy="58" rx="28" ry="42" fill="#EF4444"/>
+    <path d="M22 46 Q46 58 68 88 Q42 92 22 72 Z" fill="#3B82F6"/>
+    <circle cx="44" cy="24" r="20" fill="#EF4444"/>
+    <circle cx="51" cy="20" r="8" fill="#FFF"/>
+    <circle cx="53" cy="20" r="4" fill="#111"/>
+    <path d="M62 20 Q78 24 68 38 Q62 34 60 28 Z" fill="#FACC15"/>
+  </g>
+</svg>

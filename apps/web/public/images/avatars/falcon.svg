@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="55%" stop-color="#BE123C"/>
+      <stop offset="100%" stop-color="#4C0519"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <circle cx="200" cy="200" r="168" fill="#FFF" opacity="0.06"/>
+  <!-- Heroic Shoulders -->
+  <path d="M72 400 C85 315 135 282 200 282 C265 282 315 315 328 400 Z" fill="#1E1B4B"/>
+  <path d="M135 292 L200 342 L265 292" stroke="url(#gold)" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <!-- Falcon Head & Crest Feathers -->
+  <path d="M126 175 C124 110 164 76 208 76 C260 76 286 118 282 178 C278 232 246 276 200 280 C154 276 128 232 126 175 Z" fill="#FEF3C7"/>
+  <path d="M150 86 L186 48 L194 84 L228 52 L226 88 L262 74 L244 108 Z" fill="url(#gold)"/>
+  <!-- Crimson Cheek Markings -->
+  <path d="M130 176 L156 208 L138 225 Z" fill="#B45309"/>
+  <path d="M274 176 L248 208 L266 225 Z" fill="#B45309"/>
+  <!-- Futuristic Amber Goggles / Visor -->
+  <rect x="122" y="138" width="156" height="52" rx="24" fill="#0F172A" stroke="url(#gold)" stroke-width="7"/>
+  <rect x="136" y="149" width="56" height="30" rx="14" fill="#38BDF8"/>
+  <rect x="208" y="149" width="56" height="30" rx="14" fill="#38BDF8"/>
+  <path d="M144 156 H172" stroke="#E0F2FE" stroke-width="5" stroke-linecap="round"/>
+  <path d="M216 156 H244" stroke="#E0F2FE" stroke-width="5" stroke-linecap="round"/>
+  <!-- Golden Beak -->
+  <path d="M174 202 H226 C222 232 208 250 200 256 C192 250 178 232 174 202 Z" fill="url(#gold)"/>
+  <path d="M178 204 Q200 222 222 204" stroke="#92400E" stroke-width="4" fill="none"/>
+</svg>

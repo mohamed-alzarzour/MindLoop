@@ -1,0 +1,466 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum UserRole {
+  PLAYER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum Language {
+  AR
+  EN
+}
+
+enum ThemeId {
+  EMBER_MIDNIGHT
+  ROYAL_OASIS
+  ARCADE_PULSE
+  STUDIO_CRIMSON
+  COBALT_CROWN
+}
+
+enum ColorMode {
+  DARK
+  LIGHT
+}
+
+enum MediaType {
+  NONE
+  IMAGE
+  AUDIO
+  VIDEO
+}
+
+enum QuestionStatus {
+  DRAFT
+  AI_VERIFIED
+  PENDING_REVIEW
+  APPROVED
+  FLAGGED
+  REJECTED
+}
+
+enum QuestionSource {
+  MANUAL
+  AI_GROUNDED
+  IMPORT
+  COMMUNITY
+}
+
+enum CategoryVerificationStatus {
+  DRAFT
+  PENDING_VERIFICATION
+  VERIFIED
+  REJECTED
+  SUSPENDED
+}
+
+enum ReportStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum GameMode {
+  SHARED_SCREEN
+  ONLINE
+  TV_CONTROLLER
+}
+
+enum OnlineGradingMode {
+  HOST_MODERATED
+  AUTO_JUDGED
+}
+
+enum GameStatus {
+  SETUP
+  CATEGORY_PICK
+  IN_PROGRESS
+  PAUSED
+  FINISHED
+}
+
+enum CreditTxType {
+  GRANT
+  PURCHASE
+  GAME_CONSUME
+  SUPPORT_TRANSFER
+  REFUND
+  COMMUNITY_REWARD
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  MANUAL_APPROVED
+}
+
+// ============================================================
+// USERS, AUTH & RBAC
+// ============================================================
+
+model User {
+  id               String    @id @default(uuid())
+  email            String    @unique
+  emailVerified    Boolean   @default(false)
+  passwordHash     String
+  firstName        String
+  lastName         String
+  phoneCountryCode String?   @default("+965")
+  phoneNumber      String?
+  phoneVerified    Boolean   @default(false)
+  birthDate        DateTime?
+  avatarUrl        String?
+  role             UserRole  @default(PLAYER)
+  preferredLang    Language  @default(AR)
+  preferredTheme   ThemeId   @default(STUDIO_CRIMSON)
+  preferredMode    ColorMode @default(DARK)
+  isActive         Boolean   @default(true)
+  tokenVersion     Int       @default(0)
+  lastLoginAt      DateTime?
+  createdById      String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  // Self relation (tracks which Admin/SuperAdmin created staff accounts)
+  createdBy    User?  @relation("StaffCreation", fields: [createdById], references: [id], onDelete: SetNull)
+  createdStaff User[] @relation("StaffCreation")
+
+  // Relations
+  wallet                UserWallet?
+  creditTransactions    CreditTransaction[] @relation("UserCreditTxs")
+  performedTransactions CreditTransaction[] @relation("StaffCreditTxs")
+  paymentOrders         PaymentOrder[]      @relation("UserPaymentOrders")
+  reviewedPaymentOrders PaymentOrder[]      @relation("StaffPaymentOrders")
+  hostedGames           GameSession[]       @relation("HostedGames")
+  participations        GameParticipant[]
+  seenQuestions         UserSeenQuestion[]
+  createdQuestions      Question[]          @relation("QuestionCreator")
+  verifiedQuestions     Question[]          @relation("QuestionVerifier")
+  createdCategories     SubCategory[]       @relation("CategoryCreator")
+  verifiedCategories    SubCategory[]       @relation("CategoryVerifier")
+  filedReports          QuestionReport[]    @relation("ReportAuthor")
+  resolvedReports       QuestionReport[]    @relation("ReportResolver")
+  auditLogs             AuditLog[]
+
+  @@index([role])
+  @@map("users")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  actor User @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+model SystemSetting {
+  key         String   @id
+  value       String
+  isSecret    Boolean  @default(false)
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("system_settings")
+}
+
+// ============================================================
+// PACKAGES, WALLETS & PAYMENTS (Commercial Ready)
+// ============================================================
+
+model Package {
+  id            String   @id @default(uuid())
+  slug          String   @unique
+  nameAr        String
+  nameEn        String
+  descriptionAr String?
+  descriptionEn String?
+  gameCredits   Int
+  priceCents    Int
+  currency      String   @default("KWD")
+  isActive      Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  orders PaymentOrder[]
+
+  @@map("packages")
+}
+
+model UserWallet {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  gameCredits Int      @default(3)
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_wallets")
+}
+
+model CreditTransaction {
+  id            String       @id @default(uuid())
+  userId        String
+  type          CreditTxType
+  delta         Int
+  balanceAfter  Int
+  reason        String
+  referenceId   String?
+  performedById String?
+  createdAt     DateTime     @default(now())
+
+  user        User  @relation("UserCreditTxs", fields: [userId], references: [id], onDelete: Cascade)
+  performedBy User? @relation("StaffCreditTxs", fields: [performedById], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@map("credit_transactions")
+}
+
+model PaymentOrder {
+  id           String        @id @default(uuid())
+  userId       String
+  packageId    String
+  amountCents  Int
+  currency     String        @default("KWD")
+  status       PaymentStatus @default(PENDING)
+  provider     String        @default("MANUAL")
+  providerRef  String?
+  notes        String?
+  reviewedById String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  user       User    @relation("UserPaymentOrders", fields: [userId], references: [id], onDelete: Cascade)
+  package    Package @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  reviewedBy User?   @relation("StaffPaymentOrders", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([status])
+  @@map("payment_orders")
+}
+
+// ============================================================
+// CATEGORIES & QUESTION BANK
+// ============================================================
+
+model MainCategory {
+  id        String   @id @default(uuid())
+  slug      String   @unique
+  nameAr    String
+  nameEn    String
+  icon      String   @default("Sparkles")
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  subCategories SubCategory[]
+
+  @@map("main_categories")
+}
+
+model SubCategory {
+  id                 String                     @id @default(uuid())
+  mainCategoryId     String
+  slug               String                     @unique
+  nameAr             String
+  nameEn             String
+  descriptionAr      String?
+  descriptionEn      String?
+  imageUrl           String?
+  isPremium          Boolean                    @default(false)
+  isActive           Boolean                    @default(true)
+  isCommunity        Boolean                    @default(false)
+  creatorUserId      String?
+  verificationStatus CategoryVerificationStatus @default(VERIFIED)
+  rewardGranted      Boolean                    @default(false)
+  rewardCredits      Int                        @default(1)
+  playCount          Int                        @default(0)
+  errorReportCount   Int                        @default(0)
+  verifiedById       String?
+  verifiedAt         DateTime?
+  sortOrder          Int                        @default(0)
+  createdAt          DateTime                   @default(now())
+  updatedAt          DateTime                   @updatedAt
+
+  mainCategory MainCategory @relation(fields: [mainCategoryId], references: [id], onDelete: Cascade)
+  creator      User?        @relation("CategoryCreator", fields: [creatorUserId], references: [id], onDelete: SetNull)
+  verifiedBy   User?        @relation("CategoryVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+  questions    Question[]
+
+  @@index([mainCategoryId])
+  @@index([isCommunity, verificationStatus])
+  @@index([creatorUserId])
+  @@map("sub_categories")
+}
+
+model Question {
+  id                 String         @id @default(uuid())
+  subCategoryId      String
+  language           Language       @default(AR)
+  pointsTier         Int            @default(200)
+  questionText       String
+  questionMediaType  MediaType      @default(NONE)
+  questionMediaUrl   String?
+  answerText         String
+  answerExplanation  String?
+  answerMediaType    MediaType      @default(NONE)
+  answerMediaUrl     String?
+  choices            String[]       @default([])
+  correctChoiceIndex Int?
+  acceptedAnswers    String[]       @default([])
+  hint               String?
+  sourceUrl          String?
+  sourceNote         String?
+  source             QuestionSource @default(MANUAL)
+  status             QuestionStatus @default(PENDING_REVIEW)
+  factCheckScore     Float?
+  factCheckNotes     String?
+  contentHash        String?
+  createdById        String?
+  verifiedById       String?
+  verifiedAt         DateTime?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  subCategory SubCategory        @relation(fields: [subCategoryId], references: [id], onDelete: Cascade)
+  createdBy   User?              @relation("QuestionCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  verifiedBy  User?              @relation("QuestionVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+  reports     QuestionReport[]
+  seenBy      UserSeenQuestion[]
+
+  @@index([subCategoryId, language, pointsTier, status])
+  @@index([status])
+  @@index([contentHash])
+  @@map("questions")
+}
+
+model QuestionReport {
+  id              String       @id @default(uuid())
+  questionId      String
+  reportedById    String?
+  gameSessionId   String?
+  reason          String
+  details         String?
+  suggestedAnswer String?
+  status          ReportStatus @default(OPEN)
+  refundIssued    Boolean      @default(false)
+  refundedCredits Int          @default(0)
+  resolvedById    String?
+  resolutionNote  String?
+  resolvedAt      DateTime?
+  createdAt       DateTime     @default(now())
+
+  question    Question     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  reportedBy  User?        @relation("ReportAuthor", fields: [reportedById], references: [id], onDelete: SetNull)
+  resolvedBy  User?        @relation("ReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  gameSession GameSession? @relation(fields: [gameSessionId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([questionId])
+  @@map("question_reports")
+}
+
+model UserSeenQuestion {
+  userId     String
+  questionId String
+  seenAt     DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@id([userId, questionId])
+  @@map("user_seen_questions")
+}
+
+// ============================================================
+// GAME SESSIONS, TEAMS & ONLINE PARTICIPANTS
+// ============================================================
+
+model GameSession {
+  id           String            @id @default(uuid())
+  name         String
+  mode         GameMode          @default(SHARED_SCREEN)
+  gradingMode  OnlineGradingMode @default(HOST_MODERATED)
+  language     Language          @default(AR)
+  roomCode     String?           @unique
+  hostUserId   String
+  status       GameStatus        @default(SETUP)
+  settings     Json
+  boardState   Json?
+  winnerTeamId String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  finishedAt   DateTime?
+
+  host         User              @relation("HostedGames", fields: [hostUserId], references: [id], onDelete: Cascade)
+  teams        GameTeam[]
+  participants GameParticipant[]
+  reports      QuestionReport[]
+
+  @@index([hostUserId, status])
+  @@index([roomCode])
+  @@map("game_sessions")
+}
+
+model GameTeam {
+  id                 String   @id @default(uuid())
+  gameSessionId      String
+  name               String
+  color              String   @default("#F97316")
+  orderIndex         Int      @default(0)
+  score              Int      @default(0)
+  selectedCategories String[] @default([])
+  lifelines          Json
+  createdAt          DateTime @default(now())
+
+  gameSession  GameSession       @relation(fields: [gameSessionId], references: [id], onDelete: Cascade)
+  participants GameParticipant[]
+
+  @@index([gameSessionId])
+  @@map("game_teams")
+}
+
+model GameParticipant {
+  id            String   @id @default(uuid())
+  gameSessionId String
+  teamId        String?
+  userId        String?
+  guestToken    String?
+  displayName   String
+  isHost        Boolean  @default(false)
+  isConnected   Boolean  @default(true)
+  joinedAt      DateTime @default(now())
+
+  gameSession GameSession @relation(fields: [gameSessionId], references: [id], onDelete: Cascade)
+  team        GameTeam?   @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  user        User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([gameSessionId])
+  @@index([guestToken])
+  @@map("game_participants")
+}

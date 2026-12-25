@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B112B"/>
+      <stop offset="55%" stop-color="#1E1B4B"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="50%" cy="32%" r="45%">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.5"/>
+      <stop offset="55%" stop-color="#F59E0B" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#1E1B4B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF9C3"/>
+      <stop offset="50%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <radialGradient id="lanternLight" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFBEB" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#FBBF24" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sky)"/>
+  <rect width="800" height="450" fill="url(#moonGlow)"/>
+  <!-- Subtle Geometric Arabesque Halo -->
+  <g opacity="0.14" stroke="#FDE68A" stroke-width="1.5">
+    <circle cx="400" cy="175" r="145"/>
+    <circle cx="400" cy="175" r="115" stroke-dasharray="6 6"/>
+    <polygon points="400,30 503,72 545,175 503,278 400,320 297,278 255,175 297,72"/>
+    <polygon points="400,52 487,88 523,175 487,262 400,298 313,262 277,175 313,88"/>
+  </g>
+  <!-- Twinkling Stars -->
+  <g fill="#FEF9C3">
+    <circle cx="110" cy="70" r="3"/><circle cx="180" cy="120" r="2.2"/><circle cx="240" cy="60" r="3.5"/>
+    <circle cx="565" cy="58" r="3"/><circle cx="635" cy="110" r="2.5"/><circle cx="705" cy="75" r="3.5"/>
+    <circle cx="145" cy="195" r="2.2"/><circle cx="670" cy="185" r="2.5"/><circle cx="480" cy="88" r="2"/>
+  </g>
+  <!-- Glowing Crescent Moon -->
+  <path d="M425 78 C382 82 348 118 348 162 C348 208 386 246 432 246 C449 246 465 240 478 230 C464 234 449 233 434 226 C398 210 383 168 399 132 C406 116 418 103 432 95 C430 89 428 83 425 78 Z" fill="url(#gold)"/>
+  <!-- Mosque Domes & Minarets Silhouette -->
+  <path d="M0 375 H800 V450 H0 Z" fill="#0F172A"/>
+  <!-- Left Minaret -->
+  <rect x="148" y="210" width="24" height="175" fill="#1E293B"/>
+  <path d="M144 210 Q160 175 176 210 Z" fill="url(#gold)"/>
+  <rect x="142" y="242" width="36" height="9" rx="4" fill="#FBBF24" opacity="0.8"/>
+  <!-- Right Minaret -->
+  <rect x="628" y="210" width="24" height="175" fill="#1E293B"/>
+  <path d="M624 210 Q640 175 656 210 Z" fill="url(#gold)"/>
+  <rect x="622" y="242" width="36" height="9" rx="4" fill="#FBBF24" opacity="0.8"/>
+  <!-- Side Domes -->
+  <path d="M210 375 Q265 275 320 375 Z" fill="#1E293B"/>
+  <path d="M480 375 Q535 275 590 375 Z" fill="#1E293B"/>
+  <!-- Central Grand Dome -->
+  <path d="M295 385 C295 280 355 245 400 225 C445 245 505 280 505 385 Z" fill="#0F172A" stroke="url(#gold)" stroke-width="3"/>
+  <line x1="400" y1="205" x2="400" y2="228" stroke="#FDE68A" stroke-width="3"/>
+  <!-- Glowing Arch Windows -->
+  <path d="M368 385 V348 Q380 330 392 348 V385 Z" fill="#FBBF24" opacity="0.75"/>
+  <path d="M408 385 V348 Q420 330 432 348 V385 Z" fill="#FBBF24" opacity="0.75"/>
+  <!-- Ornate Hanging Golden Lanterns (Left & Right) -->
+  <g>
+    <line x1="255" y1="0" x2="255" y2="132" stroke="#FBBF24" stroke-width="2.5"/>
+    <circle cx="255" cy="176" r="56" fill="url(#lanternLight)"/>
+    <path d="M235 148 Q255 124 275 148 L280 200 L255 218 L230 200 Z" fill="#1E1B4B" stroke="url(#gold)" stroke-width="3"/>
+    <path d="M244 156 Q255 145 266 156 L268 194 L255 204 L242 194 Z" fill="#FEF08A" opacity="0.88"/>
+  </g>
+  <g>
+    <line x1="545" y1="0" x2="545" y2="112" stroke="#FBBF24" stroke-width="2.5"/>
+    <circle cx="545" cy="156" r="56" fill="url(#lanternLight)"/>
+    <path d="M525 128 Q545 104 565 128 L570 180 L545 198 L520 180 Z" fill="#1E1B4B" stroke="url(#gold)" stroke-width="3"/>
+    <path d="M534 136 Q545 125 556 136 L558 174 L545 184 L532 174 Z" fill="#FEF08A" opacity="0.88"/>
+  </g>
+</svg>

@@ -1,0 +1,31 @@
+{
+  "name": "mindloop-monorepo",
+  "version": "2.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:packages": "npm run build -w @mindloop/shared && npm run build -w @mindloop/game-engine",
+    "build": "npm run build:packages && npm run build -w @mindloop/api && npm run build -w @mindloop/web",
+    "dev:api": "npm run dev -w @mindloop/api",
+    "dev:web": "npm run dev -w @mindloop/web",
+    "dev:stop": "fuser -k 3000/tcp 4100/tcp 2>/dev/null || true; sleep 0.5",
+    "dev": "concurrently -n API,WEB -c cyan,magenta \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:fresh": "npm run dev:stop && npm run dev",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:generate": "npm run db:generate -w @mindloop/api",
+    "db:migrate": "npm run db:migrate -w @mindloop/api",
+    "db:push": "npm run db:push -w @mindloop/api",
+    "db:seed": "npm run db:seed -w @mindloop/api",
+    "db:studio": "npm run db:studio -w @mindloop/api",
+    "test": "npm run test -w @mindloop/game-engine && npm run test -w @mindloop/api",
+    "typecheck": "npm run typecheck -w @mindloop/shared && npm run typecheck -w @mindloop/game-engine && npm run typecheck -w @mindloop/api && npm run typecheck -w @mindloop/web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.3"
+  }
+}

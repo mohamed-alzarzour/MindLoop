@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B0764"/>
+      <stop offset="50%" stop-color="#9D174D"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <radialGradient id="stageGlow" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#F472B6" stop-opacity="0.5"/>
+      <stop offset="55%" stop-color="#F59E0B" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#1E1B4B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="neonCyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#stageGlow)"/>
+  <!-- Spotlight Beams -->
+  <polygon points="120,0 440,450 260,450 20,0" fill="#FDE047" opacity="0.1"/>
+  <polygon points="680,0 780,0 540,450 360,450" fill="#22D3EE" opacity="0.12"/>
+  <!-- Neon Headphones (Left) -->
+  <g transform="translate(85, 115) rotate(-14)">
+    <path d="M28 110 C28 38 152 38 152 110" stroke="url(#neonCyan)" stroke-width="18" stroke-linecap="round" fill="none"/>
+    <rect x="8" y="96" width="38" height="72" rx="18" fill="#0F172A" stroke="#22D3EE" stroke-width="5"/>
+    <rect x="134" y="96" width="38" height="72" rx="18" fill="#0F172A" stroke="#F472B6" stroke-width="5"/>
+    <rect x="20" y="112" width="14" height="40" rx="7" fill="#67E8F9"/>
+    <rect x="146" y="112" width="14" height="40" rx="7" fill="#F472B6"/>
+  </g>
+  <!-- Cinema Clapperboard (Center Hero) -->
+  <g transform="translate(275, 108) rotate(-4)">
+    <!-- Top Clapper Arm -->
+    <g transform="rotate(-14 15 48)">
+      <rect x="10" y="16" width="240" height="40" rx="8" fill="#0F172A" stroke="#FDE047" stroke-width="3"/>
+      <polygon points="36,16 66,16 48,56 18,56" fill="#F8FAFC"/>
+      <polygon points="96,16 126,16 108,56 78,56" fill="#F8FAFC"/>
+      <polygon points="156,16 186,16 168,56 138,56" fill="#F8FAFC"/>
+      <polygon points="216,16 244,16 228,56 198,56" fill="#F8FAFC"/>
+    </g>
+    <!-- Clapper Body -->
+    <rect x="10" y="58" width="240" height="170" rx="16" fill="#1E293B" stroke="#F472B6" stroke-width="4"/>
+    <rect x="26" y="74" width="208" height="32" rx="8" fill="#0F172A"/>
+    <!-- Play Triangle Glow -->
+    <circle cx="130" cy="162" r="38" fill="#EC4899" opacity="0.24"/>
+    <polygon points="118,140 156,162 118,184" fill="url(#gold)"/>
+  </g>
+  <!-- Gamepad Controller (Right) -->
+  <g transform="translate(535, 190) rotate(12)">
+    <path d="M40 30 H145 C175 30 192 65 182 110 C175 135 152 142 136 122 L118 98 H68 L50 122 C34 142 11 135 4 110 C-6 65 11 30 40 30 Z" fill="#0F172A" stroke="#A855F7" stroke-width="5"/>
+    <!-- D-Pad -->
+    <rect x="38" y="54" width="12" height="34" rx="4" fill="#38BDF8"/>
+    <rect x="27" y="65" width="34" height="12" rx="4" fill="#38BDF8"/>
+    <!-- Action Buttons -->
+    <circle cx="136" cy="58" r="8" fill="#FACC15"/>
+    <circle cx="152" cy="72" r="8" fill="#EC4899"/>
+    <circle cx="136" cy="86" r="8" fill="#34D399"/>
+    <circle cx="120" cy="72" r="8" fill="#60A5FA"/>
+  </g>
+  <!-- Floating Golden VIP Stars & Music Notes -->
+  <polygon points="620,68 629,88 651,90 634,104 639,126 620,114 601,126 606,104 589,90 611,88" fill="url(#gold)"/>
+  <polygon points="175,332 182,347 198,349 186,359 189,375 175,367 161,375 164,359 152,349 168,347" fill="url(#gold)"/>
+  <g fill="#67E8F9">
+    <circle cx="490" cy="100" r="10"/><rect x="498" y="52" width="6" height="48" rx="3"/><path d="M500 52 L532 42 L532 56 L500 66 Z"/>
+  </g>
+  <g fill="#FDE047" opacity="0.85">
+    <circle cx="245" cy="75" r="5"/><circle cx="715" cy="140" r="5"/><circle cx="95" cy="365" r="6"/><circle cx="445" cy="378" r="5"/>
+  </g>
+</svg>

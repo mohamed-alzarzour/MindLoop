@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#0EA5E9"/>
+      <stop offset="55%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </radialGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#312E81"/>
+      <stop offset="50%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <!-- Orbit Stars -->
+  <g fill="#FEF08A">
+    <circle cx="64" cy="82" r="5"/><circle cx="332" cy="70" r="6"/><circle cx="342" cy="180" r="4"/>
+    <circle cx="58" cy="215" r="4"/><circle cx="105" cy="48" r="3"/><circle cx="290" cy="46" r="3.5"/>
+  </g>
+  <!-- Spacesuit Shoulders -->
+  <path d="M68 400 C80 306 130 278 200 278 C270 278 320 306 332 400 Z" fill="#F8FAFC"/>
+  <rect x="150" y="318" width="100" height="54" rx="14" fill="#1E293B" stroke="#38BDF8" stroke-width="5"/>
+  <circle cx="176" cy="345" r="10" fill="#22D3EE"/>
+  <circle cx="204" cy="345" r="10" fill="#F472B6"/>
+  <circle cx="230" cy="345" r="7" fill="#FACC15"/>
+  <!-- Neck Ring -->
+  <rect x="128" y="266" width="144" height="24" rx="12" fill="#38BDF8"/>
+  <!-- Helmet Outer Shell -->
+  <circle cx="200" cy="176" r="106" fill="#F8FAFC"/>
+  <circle cx="200" cy="176" r="106" stroke="#CBD5E1" stroke-width="6"/>
+  <!-- Helmet Ear Pods -->
+  <rect x="78" y="148" width="22" height="58" rx="11" fill="#38BDF8"/>
+  <rect x="300" y="148" width="22" height="58" rx="11" fill="#38BDF8"/>
+  <!-- Starry Galaxy Visor -->
+  <ellipse cx="200" cy="178" rx="82" ry="66" fill="url(#visor)"/>
+  <ellipse cx="200" cy="178" rx="82" ry="66" stroke="#0F172A" stroke-width="6"/>
+  <!-- Glowing Eyes Reflection & Stars inside Visor -->
+  <circle cx="168" cy="172" r="11" fill="#E0F2FE"/>
+  <circle cx="232" cy="172" r="11" fill="#E0F2FE"/>
+  <path d="M182 204 Q200 218 218 204" stroke="#67E8F9" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <path d="M142 138 Q170 120 202 126" stroke="#FFF" stroke-width="7" stroke-linecap="round" opacity="0.55"/>
+</svg>

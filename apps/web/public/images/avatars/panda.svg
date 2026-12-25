@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="44%" r="60%">
+      <stop offset="0%" stop-color="#F97316"/>
+      <stop offset="58%" stop-color="#0D9488"/>
+      <stop offset="100%" stop-color="#042F2E"/>
+    </radialGradient>
+    <linearGradient id="shades" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <!-- Jacket Shoulders -->
+  <path d="M70 400 C84 316 136 286 200 286 C264 286 316 316 330 400 Z" fill="#18181B"/>
+  <path d="M155 292 L200 358 L245 292" fill="#F8FAFC"/>
+  <!-- Panda Round Ears -->
+  <circle cx="114" cy="116" r="42" fill="#18181B"/>
+  <circle cx="286" cy="116" r="42" fill="#18181B"/>
+  <!-- Panda Head -->
+  <ellipse cx="200" cy="204" rx="112" ry="100" fill="#F8FAFC"/>
+  <!-- Eye Patches -->
+  <ellipse cx="152" cy="196" rx="34" ry="28" transform="rotate(-14 152 196)" fill="#18181B"/>
+  <ellipse cx="248" cy="196" rx="34" ry="28" transform="rotate(14 248 196)" fill="#18181B"/>
+  <!-- Cool Reflective Golden Shades -->
+  <path d="M104 166 H192 V204 C192 222 176 232 148 232 C120 232 104 220 104 202 Z" fill="url(#shades)" stroke="#09090B" stroke-width="7"/>
+  <path d="M208 166 H296 V202 C296 220 280 232 252 232 C224 232 208 222 208 204 Z" fill="url(#shades)" stroke="#09090B" stroke-width="7"/>
+  <rect x="188" y="176" width="24" height="10" fill="#09090B"/>
+  <path d="M120 182 L154 216" stroke="#FFF" stroke-width="7" stroke-linecap="round" opacity="0.65"/>
+  <path d="M224 182 L258 216" stroke="#FFF" stroke-width="7" stroke-linecap="round" opacity="0.65"/>
+  <!-- Nose & Confident Grin -->
+  <ellipse cx="200" cy="242" rx="18" ry="12" fill="#18181B"/>
+  <path d="M174 268 Q200 286 228 264" stroke="#18181B" stroke-width="6" stroke-linecap="round" fill="none"/>
+</svg>
