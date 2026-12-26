@@ -71,8 +71,6 @@ export const messages = {
       noAccount: "ما عندك حساب؟",
       hasAccount: "عندك حساب بالفعل؟",
       passwordMismatch: "كلمتا المرور غير متطابقتين",
-      demoHintTitle: "حسابات تجريبية جاهزة للتطوير:",
-      demoPassword: "كلمة المرور الموحدة:",
     },
     profile: {
       title: "حسابي وإعداداتي",
@@ -208,8 +206,6 @@ export const messages = {
       noAccount: "New to MindLoop?",
       hasAccount: "Already have an account?",
       passwordMismatch: "Passwords do not match",
-      demoHintTitle: "Seeded dev accounts:",
-      demoPassword: "Shared dev password:",
     },
     profile: {
       title: "My Account & Preferences",

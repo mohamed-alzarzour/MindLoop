@@ -64,19 +64,54 @@ export async function buildApp(): Promise<FastifyInstance> {
     },
   });
 
+  app.addHook("onSend", async (_request, reply, payload) => {
+    reply.header("X-Content-Type-Options", "nosniff");
+    reply.header("X-Frame-Options", "DENY");
+    reply.header("Referrer-Policy", "strict-origin-when-cross-origin");
+    reply.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    return payload;
+  });
+
+  app.setErrorHandler((err: unknown, request, reply) => {
+    const typedErr = err as { statusCode?: number; code?: string; message?: string };
+    const statusCode =
+      typeof typedErr?.statusCode === "number" ? typedErr.statusCode : 500;
+    const errMessage =
+      err instanceof Error ? err.message : typedErr?.message || "";
+
+    if (statusCode >= 500) {
+      request.log.error(err);
+      return reply.status(500).send({
+        error: "INTERNAL_ERROR",
+        message: config.isProd
+          ? "An unexpected error occurred"
+          : errMessage || "Internal server error",
+      });
+    }
+
+    return reply.status(statusCode).send({
+      error: typedErr?.code || "REQUEST_ERROR",
+      message: errMessage || "Request failed",
+    });
+  });
+
   app.get("/api/health", async (_request, reply) => {
     try {
       await prisma.$queryRaw`SELECT 1`;
       return reply.send({
         status: "ok",
         service: "mindloop-api",
-        freeMode: config.freeMode,
-        mediaStorage: config.mediaStorage,
-        emailConfigured: Boolean(config.resendApiKey),
+        ...(config.isProd
+          ? {}
+          : {
+              freeMode: config.freeMode,
+              mediaStorage: config.mediaStorage,
+              emailConfigured: Boolean(config.resendApiKey),
+            }),
         timestamp: new Date().toISOString(),
       });
     } catch {
-      return reply.status(503).send({ status: "degraded", db: "unreachable" });
+      return reply.status(503).send({ status: "degraded" });
     }
   });
 

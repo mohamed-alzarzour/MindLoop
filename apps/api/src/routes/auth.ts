@@ -23,6 +23,7 @@ import {
   verifyPassword,
 } from "../lib/auth.js";
 import { requireAuth } from "../middleware/auth.js";
+import { createIpRateLimiter } from "../middleware/rateLimit.js";
 import { config } from "../config.js";
 import {
   EMAIL_RESEND_COOLDOWN_MS,
@@ -33,9 +34,36 @@ import {
 
 const STARTER_GAME_CREDITS = 3;
 
+const loginLimiter = createIpRateLimiter({
+  name: "auth:login",
+  maxRequests: 15,
+  windowMs: 15 * 60 * 1000,
+});
+
+const registerLimiter = createIpRateLimiter({
+  name: "auth:register",
+  maxRequests: 8,
+  windowMs: 60 * 60 * 1000,
+});
+
+const verifyLimiter = createIpRateLimiter({
+  name: "auth:verify",
+  maxRequests: 20,
+  windowMs: 15 * 60 * 1000,
+});
+
+const resendLimiter = createIpRateLimiter({
+  name: "auth:resend",
+  maxRequests: 10,
+  windowMs: 60 * 60 * 1000,
+});
+
 export async function authRoutes(app: FastifyInstance): Promise<void> {
   // POST /api/auth/register
-  app.post("/api/auth/register", async (request, reply) => {
+  app.post(
+    "/api/auth/register",
+    { preHandler: [registerLimiter] },
+    async (request, reply) => {
     const parsed = registerSchema.safeParse(request.body);
     if (!parsed.success) {
       return reply.status(400).send({
@@ -140,7 +168,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
   // POST /api/auth/resend-verification — Sends a fresh verification email via Resend (60s cooldown)
   app.post(
     "/api/auth/resend-verification",
-    { preHandler: [requireAuth] },
+    { preHandler: [resendLimiter, requireAuth] },
     async (request, reply) => {
       const user = request.currentUser!;
       if (user.emailVerified) {
@@ -213,7 +241,10 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
   };
 
   // POST /api/auth/verify-email — Confirm email address using verification token from Resend link
-  app.post("/api/auth/verify-email", async (request, reply) => {
+  app.post(
+    "/api/auth/verify-email",
+    { preHandler: [verifyLimiter] },
+    async (request, reply) => {
     const parsed = z
       .object({ token: z.string().trim().min(16).max(256) })
       .safeParse(request.body);
@@ -239,7 +270,10 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
   });
 
   // GET /api/auth/verify-email?token=... — Convenience GET endpoint
-  app.get("/api/auth/verify-email", async (request, reply) => {
+  app.get(
+    "/api/auth/verify-email",
+    { preHandler: [verifyLimiter] },
+    async (request, reply) => {
     const { token } = request.query as { token?: string };
     if (!token || token.trim().length < 16) {
       return reply.status(400).send({
@@ -263,7 +297,10 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
   });
 
   // POST /api/auth/login
-  app.post("/api/auth/login", async (request, reply) => {
+  app.post(
+    "/api/auth/login",
+    { preHandler: [loginLimiter] },
+    async (request, reply) => {
     const parsed = loginSchema.safeParse(request.body);
     if (!parsed.success) {
       return reply.status(400).send({

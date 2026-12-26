@@ -4,6 +4,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { GameMode, GameStatus } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
+import { config } from "../config.js";
 import { AUTH_COOKIE_NAME } from "../lib/auth.js";
 import type { JwtPayload } from "../middleware/auth.js";
 
@@ -46,8 +47,16 @@ function detectLanIp(): string | null {
 }
 
 export async function onlineRoutes(app: FastifyInstance): Promise<void> {
-  // GET /api/network-info — Helps TV QR codes use LAN IP when running on home Wi-Fi
+  // GET /api/network-info — Helps TV QR codes use LAN IP when running locally on home Wi-Fi
+  // Disabled in production so cloud/container private IPs are never disclosed.
   app.get("/api/network-info", async (_request, reply) => {
+    if (config.isProd) {
+      return reply.send({
+        lanIp: null,
+        suggestedWebOrigin: null,
+        suggestedApiOrigin: null,
+      });
+    }
     const lanIp = detectLanIp();
     return reply.send({
       lanIp,

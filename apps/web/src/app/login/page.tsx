@@ -112,49 +112,6 @@ export default function LoginPage() {
             {t.nav.register}
           </Link>
         </p>
-
-        {/* Quick Dev Credentials Box */}
-        <div
-          className="mt-6 p-3.5 rounded-xl border text-[11px] space-y-1.5"
-          style={{
-            backgroundColor: "var(--ml-bg-elevated)",
-            borderColor: "var(--ml-border)",
-            color: "var(--ml-text-muted)",
-          }}
-        >
-          <div className="font-bold" style={{ color: "var(--ml-accent)" }}>
-            {t.auth.demoHintTitle}
-          </div>
-          <div className="flex flex-wrap gap-1.5" dir="ltr">
-            {[
-              "player@mindloop.app",
-              "admin@mindloop.app",
-              "superadmin@mindloop.app",
-            ].map((demoEmail) => (
-              <button
-                key={demoEmail}
-                type="button"
-                onClick={() => {
-                  setEmail(demoEmail);
-                  setPassword("MindLoop@2026");
-                }}
-                className="px-2 py-1 rounded-md border hover:opacity-80 cursor-pointer"
-                style={{
-                  borderColor: "var(--ml-border)",
-                  color: "var(--ml-text)",
-                }}
-              >
-                {demoEmail}
-              </button>
-            ))}
-          </div>
-          <div>
-            {t.auth.demoPassword}{" "}
-            <code className="font-mono" style={{ color: "var(--ml-text)" }}>
-              MindLoop@2026
-            </code>
-          </div>
-        </div>
       </div>
     </div>
   );

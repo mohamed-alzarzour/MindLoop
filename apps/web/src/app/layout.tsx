@@ -18,9 +18,20 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "MindLoop — Cultural Trivia Game | لعبة التحدي الثقافي",
+  metadataBase: new URL("https://mindloop.moha5o.me"),
+  title: "MindLoop — منصة الألعاب الجماعية والتحدي الثقافي",
   description:
-    "Interactive Arabic & English cultural trivia game for party nights (shared-screen) and real-time online rooms.",
+    "8 ألعاب جماعية حية و119 فئة ثقافية متخصصة — العب على شاشة واحدة أو التلفزيون + جوالات الـ QR أو أونلاين مع أصدقائك.",
+  openGraph: {
+    title: "MindLoop — منصة الألعاب الجماعية والتحدي الثقافي",
+    description:
+      "8 ألعاب جماعية حية و119 فئة ثقافية متخصصة — تحدي الفئات، سباق الحروف، خلية الحروف، كود نيمز والمزيد!",
+    url: "https://mindloop.moha5o.me",
+    siteName: "MindLoop",
+    images: [{ url: "/images/modes/hero-trailer.jpg", width: 1200, height: 630 }],
+    locale: "ar_AR",
+    type: "website",
+  },
 };
 
 export default function RootLayout({

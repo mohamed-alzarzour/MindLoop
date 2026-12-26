@@ -52,7 +52,7 @@ export async function sendVerificationEmail(params: {
 
   const client = getResendClient();
   if (!client) {
-    if (process.env.NODE_ENV !== "test") {
+    if (!config.isProd && process.env.NODE_ENV !== "test") {
       console.info(
         `[MindLoop Email DEV] RESEND_API_KEY not set — verification URL for ${params.to}: ${verifyUrl}`
       );

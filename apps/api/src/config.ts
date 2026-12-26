@@ -24,17 +24,32 @@ const cookieSameSite: "lax" | "none" | "strict" =
 
 const uploadthingToken = process.env.UPLOADTHING_TOKEN?.trim() || "";
 
+const DEV_JWT_FALLBACK = "mindloop-dev-jwt-secret-key-min-32-characters-long";
+const DEV_COOKIE_FALLBACK = "mindloop-dev-cookie-secret-key-min-32-characters";
+
+const jwtSecret = process.env.JWT_SECRET?.trim() || DEV_JWT_FALLBACK;
+const cookieSecret = process.env.COOKIE_SECRET?.trim() || DEV_COOKIE_FALLBACK;
+
+if (isProd) {
+  if (jwtSecret === DEV_JWT_FALLBACK || jwtSecret.length < 32) {
+    throw new Error(
+      "FATAL: Production JWT_SECRET must be set to a strong secret (>= 32 chars)"
+    );
+  }
+  if (cookieSecret === DEV_COOKIE_FALLBACK || cookieSecret.length < 32) {
+    throw new Error(
+      "FATAL: Production COOKIE_SECRET must be set to a strong secret (>= 32 chars)"
+    );
+  }
+}
+
 export const config = {
   port: Number(process.env.PORT || process.env.API_PORT || 4100),
   host: process.env.API_HOST || "0.0.0.0",
   webOrigin: rawWebOrigin,
   allowedOrigins,
-  jwtSecret:
-    process.env.JWT_SECRET ||
-    "mindloop-dev-jwt-secret-key-min-32-characters-long",
-  cookieSecret:
-    process.env.COOKIE_SECRET ||
-    "mindloop-dev-cookie-secret-key-min-32-characters",
+  jwtSecret,
+  cookieSecret,
   cookieDomain,
   cookieSameSite,
   freeMode: (process.env.FREE_MODE || "true").toLowerCase() === "true",
