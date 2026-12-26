@@ -24,18 +24,19 @@
     "@mindloop/game-engine": "*",
     "@mindloop/shared": "*",
     "@prisma/client": "^6.6.0",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.14.0",
     "bcryptjs": "^3.0.2",
     "dotenv": "^16.4.7",
     "fastify": "^5.3.0",
+    "prisma": "^6.6.0",
     "resend": "^6.51.2",
     "socket.io": "^4.8.1",
+    "typescript": "^5.8.3",
     "uploadthing": "^7.7.4",
     "zod": "^3.24.2"
   },
   "devDependencies": {
-    "@types/bcryptjs": "^2.4.6",
-    "@types/node": "^22.14.0",
-    "prisma": "^6.6.0",
     "tsx": "^4.19.3",
     "vitest": "^3.1.1"
   }
