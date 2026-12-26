@@ -92,6 +92,16 @@ enum GameStatus {
   FINISHED
 }
 
+enum ArcadeGameType {
+  LETTER_RUSH
+  HEX_LETTERS
+  CODENAMES
+  BLUFF_LOOP
+  MILLIONAIRE
+  SPY_LOOP
+  AUCTION
+}
+
 enum CreditTxType {
   GRANT
   PURCHASE
@@ -150,6 +160,7 @@ model User {
   paymentOrders         PaymentOrder[]      @relation("UserPaymentOrders")
   reviewedPaymentOrders PaymentOrder[]      @relation("StaffPaymentOrders")
   hostedGames           GameSession[]       @relation("HostedGames")
+  hostedArcadeGames     ArcadeSession[]     @relation("HostedArcadeGames")
   participations        GameParticipant[]
   seenQuestions         UserSeenQuestion[]
   createdQuestions      Question[]          @relation("QuestionCreator")
@@ -466,4 +477,26 @@ model GameParticipant {
   @@index([gameSessionId])
   @@index([guestToken])
   @@map("game_participants")
+}
+
+model ArcadeSession {
+  id           String         @id @default(uuid())
+  roomCode     String         @unique
+  gameType     ArcadeGameType
+  hostUserId   String
+  name         String
+  language     Language       @default(AR)
+  status       GameStatus     @default(IN_PROGRESS)
+  currentRound Int            @default(0)
+  totalRounds  Int            @default(1)
+  winnerName   String?
+  scoreboard   Json           @default("[]")
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  finishedAt   DateTime?
+
+  host User @relation("HostedArcadeGames", fields: [hostUserId], references: [id], onDelete: Cascade)
+
+  @@index([hostUserId, updatedAt])
+  @@map("arcade_sessions")
 }

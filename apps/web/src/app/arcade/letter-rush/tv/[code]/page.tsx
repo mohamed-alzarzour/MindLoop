@@ -726,8 +726,8 @@ export default function LetterRushTvPage({
                 </h2>
                 <p className="text-xs" style={{ color: "var(--ml-text-muted)" }}>
                   {isAr
-                    ? `أخضر = فريدة (+${room.settings.uniquePoints}) • أصفر = متشابهة (+${room.settings.duplicatePoints}) • أحمر = مرفوضة/خاطئة (0). يمكن للاعبين الاعتراض من جوالاتهم!`
-                    : `Green = Unique (+${room.settings.uniquePoints}) • Amber = Duplicate (+${room.settings.duplicatePoints}) • Red = Invalid/Rejected (0). Players can challenge words on their phones!`}
+                    ? `أخضر = فريدة (+${room.settings.uniquePoints}) • أصفر = متشابهة (+${room.settings.duplicatePoints}) • أحمر = مرفوضة/خاطئة (0). يمكنك من شاشة الكمبيوتر الضغط على ✓ صح أو ✗ خطأ لأي إجابة لتغيير النقاط فوراً!`
+                    : `Green = Unique (+${room.settings.uniquePoints}) • Amber = Duplicate (+${room.settings.duplicatePoints}) • Red = Invalid/Rejected (0). Click ✓ or ✗ on any answer right from the host screen to override points instantly!`}
                 </p>
               </div>
             </div>
@@ -889,6 +889,9 @@ export default function LetterRushTvPage({
                     {room.players.map((p) => {
                       const cell = room.scoring?.cells[p.id]?.[cat.id];
                       const status = cell?.status || "EMPTY";
+                      const isAccepted =
+                        status === "UNIQUE" || status === "DUPLICATE";
+                      const hasWord = Boolean(cell?.rawText?.trim());
                       const badgeColor =
                         status === "UNIQUE"
                           ? "var(--ml-success)"
@@ -896,10 +899,19 @@ export default function LetterRushTvPage({
                             ? "var(--ml-accent)"
                             : "var(--ml-danger)";
 
+                      const judgeCell = (decision: "ACCEPT" | "REJECT") => {
+                        socketRef.current?.emit("lr:host_judge_cell", {
+                          roomCode,
+                          targetPlayerId: p.id,
+                          categoryId: cat.id,
+                          decision,
+                        });
+                      };
+
                       return (
                         <td key={p.id} className="p-2.5 text-center">
                           <div
-                            className="p-2.5 rounded-xl border space-y-1"
+                            className="p-2.5 rounded-xl border space-y-1.5 transition-all"
                             style={{
                               borderColor:
                                 status === "EMPTY"
@@ -936,6 +948,46 @@ export default function LetterRushTvPage({
                                         : "0 (Rejected)"
                                       : "0"}
                             </div>
+                            {hasWord && (
+                              <div className="flex items-center justify-center gap-1.5 pt-1">
+                                <button
+                                  type="button"
+                                  onClick={() => judgeCell("ACCEPT")}
+                                  className="px-2 py-1 rounded-lg text-[10px] font-black border inline-flex items-center gap-0.5 cursor-pointer transition hover:brightness-110"
+                                  style={{
+                                    backgroundColor: isAccepted
+                                      ? "var(--ml-success)"
+                                      : "var(--ml-bg-elevated)",
+                                    borderColor: isAccepted
+                                      ? "var(--ml-success)"
+                                      : "var(--ml-border)",
+                                    color: isAccepted ? "#fff" : "var(--ml-text-muted)",
+                                  }}
+                                  title={isAr ? "اعتماد الإجابة وإعطاء نقاط" : "Accept answer"}
+                                >
+                                  <CheckCircle2 className="w-3 h-3" />
+                                  {isAr ? "صح" : "OK"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => judgeCell("REJECT")}
+                                  className="px-2 py-1 rounded-lg text-[10px] font-black border inline-flex items-center gap-0.5 cursor-pointer transition hover:brightness-110"
+                                  style={{
+                                    backgroundColor: !isAccepted
+                                      ? "var(--ml-danger)"
+                                      : "var(--ml-bg-elevated)",
+                                    borderColor: !isAccepted
+                                      ? "var(--ml-danger)"
+                                      : "var(--ml-border)",
+                                    color: !isAccepted ? "#fff" : "var(--ml-text-muted)",
+                                  }}
+                                  title={isAr ? "جعل الإجابة خاطئة (0 نقاط)" : "Mark wrong (0 pts)"}
+                                >
+                                  <X className="w-3 h-3" />
+                                  {isAr ? "خطأ" : "Wrong"}
+                                </button>
+                              </div>
+                            )}
                             {cell?.aiNote && (
                               <div
                                 className="text-[10px]"

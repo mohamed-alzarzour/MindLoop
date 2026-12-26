@@ -14,6 +14,7 @@ import {
   CODENAMES_WORDS_AR,
   CODENAMES_WORDS_EN,
 } from "../data/codenames-words.js";
+import { persistArcadeSession } from "../services/arcadeHistory.js";
 import {
   ensureLiveController,
   isVerifiedHostSocket,
@@ -138,7 +139,36 @@ export class CodenamesManager {
       createdAt: Date.now(),
     };
     this.rooms.set(roomCode, room);
+    this.persistHistory(room);
     return room;
+  }
+
+  private persistHistory(room: CodenamesRoom): void {
+    const redFound = room.cards.filter((c) => c.role === "RED" && c.revealed).length;
+    const blueFound = room.cards.filter((c) => c.role === "BLUE" && c.revealed).length;
+    const isFinished = room.phase === "GAME_OVER";
+    const winnerName =
+      room.winnerTeam === "RED"
+        ? room.settings.redTeamName
+        : room.winnerTeam === "BLUE"
+          ? room.settings.blueTeamName
+          : null;
+
+    persistArcadeSession({
+      roomCode: room.roomCode,
+      gameType: "CODENAMES",
+      hostUserId: room.hostUserId,
+      name: room.settings.name,
+      language: room.settings.language,
+      status: isFinished ? "FINISHED" : "IN_PROGRESS",
+      currentRound: room.roundNumber,
+      totalRounds: 25,
+      winnerName,
+      scoreboard: [
+        { name: room.settings.redTeamName, score: redFound, color: "#E11D48" },
+        { name: room.settings.blueTeamName, score: blueFound, color: "#0EA5E9" },
+      ],
+    });
   }
 
   joinPlayer(params: {
@@ -657,6 +687,7 @@ export class CodenamesManager {
   }
 
   broadcastState(room: CodenamesRoom): void {
+    this.persistHistory(room);
     if (!this.io) return;
     const channel = `cn:${room.roomCode}`;
     const socketIds = this.io.sockets.adapter.rooms.get(channel);

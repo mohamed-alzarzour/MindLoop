@@ -217,6 +217,7 @@ export function scoreLetterRushRound(params: {
   playerIds: string[];
   answers: Record<string, Record<string, string>>;
   rejectedKeys: Set<string>;
+  acceptedOverrideKeys?: Set<string>;
   aiNotes?: Record<string, string>;
   uniquePoints: number;
   duplicatePoints: number;
@@ -228,6 +229,7 @@ export function scoreLetterRushRound(params: {
     playerIds,
     answers,
     rejectedKeys,
+    acceptedOverrideKeys = new Set<string>(),
     aiNotes = {},
     uniquePoints,
     duplicatePoints,
@@ -256,8 +258,10 @@ export function scoreLetterRushRound(params: {
       const norm = normalizeLetterRushWord(raw, language);
       const key = `${pid}:${catId}`;
       const rejected = rejectedKeys.has(key);
+      const forceAccepted = acceptedOverrideKeys.has(key);
       const validStart =
-        raw.length > 0 && wordStartsWithTargetLetter(raw, letter, language);
+        raw.length > 0 &&
+        (forceAccepted || wordStartsWithTargetLetter(raw, letter, language));
 
       preParsed.set(pid, { raw, norm, validStart, rejected });
 

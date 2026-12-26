@@ -10,6 +10,7 @@ import {
   pickAuctionTopic,
   type AuctionTopicItem,
 } from "../data/auction-topics.js";
+import { persistArcadeSession } from "../services/arcadeHistory.js";
 import {
   ensureLiveController,
   isVerifiedHostSocket,
@@ -184,7 +185,32 @@ export class AuctionManager {
       createdAt: Date.now(),
     };
     this.rooms.set(roomCode, room);
+    this.persistHistory(room);
     return room;
+  }
+
+  private persistHistory(room: AuctionRoom): void {
+    const sorted = [...room.teams].sort((a, b) => b.score - a.score);
+    const isFinished = room.phase === "GAME_OVER";
+    const winnerName =
+      isFinished && sorted.length > 0 ? sorted[0].name : null;
+
+    persistArcadeSession({
+      roomCode: room.roomCode,
+      gameType: "AUCTION",
+      hostUserId: room.hostUserId,
+      name: room.settings.name,
+      language: room.settings.language,
+      status: isFinished ? "FINISHED" : "IN_PROGRESS",
+      currentRound: room.currentRound,
+      totalRounds: room.settings.totalRounds,
+      winnerName,
+      scoreboard: sorted.map((t) => ({
+        name: t.name,
+        score: t.score,
+        color: t.color,
+      })),
+    });
   }
 
   private pickBalancedTeamId(room: AuctionRoom): string {
@@ -662,6 +688,7 @@ export class AuctionManager {
   }
 
   broadcastState(room: AuctionRoom): void {
+    this.persistHistory(room);
     if (!this.io) return;
     const channel = `au:${room.roomCode}`;
     const socketIds = this.io.sockets.adapter.rooms.get(channel);

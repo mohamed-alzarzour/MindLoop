@@ -13,6 +13,7 @@ import {
   isGeminiConfigured,
   judgeLetterRushRoundWithGemini,
 } from "../services/gemini.js";
+import { persistArcadeSession } from "../services/arcadeHistory.js";
 import {
   ensureLiveController,
   isVerifiedHostSocket,
@@ -70,6 +71,7 @@ export interface LetterRushRoom {
   // Round state
   drafts: Record<string, Record<string, string>>; // [playerId][categoryId] = word
   rejectedKeys: Set<string>;
+  acceptedOverrideKeys: Set<string>;
   aiNotes: Record<string, string>;
   aiJudgedThisRound: boolean;
   lastScoring: LetterRushRoundScoreResult | null;
@@ -158,6 +160,7 @@ export class LetterRushManager {
       tvSockets: new Set(),
       drafts: {},
       rejectedKeys: new Set(),
+      acceptedOverrideKeys: new Set(),
       aiNotes: {},
       aiJudgedThisRound: false,
       lastScoring: null,
@@ -171,7 +174,34 @@ export class LetterRushManager {
       createdAt: Date.now(),
     };
     this.rooms.set(roomCode, room);
+    this.persistHistory(room);
     return room;
+  }
+
+  private persistHistory(room: LetterRushRoom): void {
+    const sorted = Array.from(room.players.values()).sort(
+      (a, b) => b.totalScore - a.totalScore
+    );
+    const isFinished = room.phase === "GAME_OVER";
+    const winnerName =
+      isFinished && sorted.length > 0 ? sorted[0].displayName : null;
+
+    persistArcadeSession({
+      roomCode: room.roomCode,
+      gameType: "LETTER_RUSH",
+      hostUserId: room.hostUserId,
+      name: room.settings.name,
+      language: room.settings.language,
+      status: isFinished ? "FINISHED" : "IN_PROGRESS",
+      currentRound: room.currentRound,
+      totalRounds: room.settings.totalRounds,
+      winnerName,
+      scoreboard: sorted.map((p) => ({
+        name: p.displayName,
+        score: p.totalScore,
+        color: p.color,
+      })),
+    });
   }
 
   joinPlayer(params: {
@@ -270,6 +300,7 @@ export class LetterRushManager {
     room.phase = "SPINNING";
     room.drafts = {};
     room.rejectedKeys = new Set();
+    room.acceptedOverrideKeys = new Set();
     room.aiNotes = {};
     room.aiJudgedThisRound = false;
     room.lastScoring = null;
@@ -352,10 +383,59 @@ export class LetterRushManager {
       playerIds: Array.from(room.players.keys()),
       answers: room.drafts,
       rejectedKeys: room.rejectedKeys,
+      acceptedOverrideKeys: room.acceptedOverrideKeys,
       aiNotes: room.aiNotes,
       uniquePoints: room.settings.uniquePoints,
       duplicatePoints: room.settings.duplicatePoints,
     });
+  }
+
+  /**
+   * Direct computer/TV host override: mark any non-empty player answer as REJECTED (0 pts)
+   * or ACCEPTED (recalculating unique/duplicate points across all players immediately!).
+   */
+  hostJudgeCell(
+    room: LetterRushRoom,
+    targetPlayerId: string,
+    categoryId: string,
+    decision?: "ACCEPT" | "REJECT"
+  ): void {
+    if (room.phase !== "REVIEW") return;
+    if (!room.players.has(targetPlayerId)) return;
+    const raw = (room.drafts[targetPlayerId]?.[categoryId] || "").trim();
+    if (!raw) return;
+
+    const key = `${targetPlayerId}:${categoryId}`;
+    const existingStatus = room.lastScoring?.cells?.[targetPlayerId]?.[categoryId]?.status;
+
+    const nextDecision: "ACCEPT" | "REJECT" =
+      decision ??
+      (existingStatus === "REJECTED" || existingStatus === "INVALID_LETTER"
+        ? "ACCEPT"
+        : "REJECT");
+
+    if (nextDecision === "REJECT") {
+      room.rejectedKeys.add(key);
+      room.acceptedOverrideKeys.delete(key);
+    } else {
+      room.rejectedKeys.delete(key);
+      if (
+        !wordStartsWithTargetLetter(
+          raw,
+          room.currentLetter,
+          room.settings.language
+        )
+      ) {
+        room.acceptedOverrideKeys.add(key);
+      }
+    }
+
+    if (room.activeChallenge?.key === key) {
+      room.activeChallenge = null;
+    }
+
+    this.recalculateReviewScore(room);
+    this.broadcastState(room);
   }
 
   lockRoundAndScore(room: LetterRushRoom): void {
@@ -588,6 +668,7 @@ export class LetterRushManager {
     room.usedLetters = [];
     room.drafts = {};
     room.rejectedKeys = new Set();
+    room.acceptedOverrideKeys = new Set();
     room.aiNotes = {};
     room.aiJudgedThisRound = false;
     room.lastScoring = null;
@@ -652,6 +733,7 @@ export class LetterRushManager {
   }
 
   broadcastState(room: LetterRushRoom): void {
+    this.persistHistory(room);
     if (!this.io) return;
     const roomChannel = `lr:${room.roomCode}`;
     const socketIds = this.io.sockets.adapter.rooms.get(roomChannel);
@@ -910,6 +992,35 @@ export class LetterRushManager {
               error: err instanceof Error ? err.message : "AI judge failed",
             });
           }
+        }
+      );
+
+      socket.on(
+        "lr:host_judge_cell",
+        (
+          payload: {
+            roomCode: string;
+            targetPlayerId: string;
+            categoryId: string;
+            decision?: "ACCEPT" | "REJECT";
+          },
+          ack?: (res: { ok: boolean; error?: string }) => void
+        ) => {
+          const room = this.getRoom(payload.roomCode);
+          if (!room) return ack?.({ ok: false, error: "Room not found" });
+          if (!this.canControl(room, socket.id)) {
+            return ack?.({
+              ok: false,
+              error: "Only the TV host or controller can judge answers directly",
+            });
+          }
+          this.hostJudgeCell(
+            room,
+            payload.targetPlayerId,
+            payload.categoryId,
+            payload.decision
+          );
+          ack?.({ ok: true });
         }
       );
 

@@ -12,6 +12,7 @@ import {
   pickHexQuestionForLetter,
   type HexQuestionItem,
 } from "../data/hex-questions.js";
+import { persistArcadeSession } from "../services/arcadeHistory.js";
 import {
   ensureLiveController,
   isVerifiedHostSocket,
@@ -135,7 +136,36 @@ export class HexLettersManager {
       createdAt: Date.now(),
     };
     this.rooms.set(roomCode, room);
+    this.persistHistory(room);
     return room;
+  }
+
+  private persistHistory(room: HexLettersRoom): void {
+    const redCells = room.cells.filter((c) => c.owner === "RED").length;
+    const greenCells = room.cells.filter((c) => c.owner === "GREEN").length;
+    const isFinished = room.phase === "GAME_OVER";
+    const winnerName =
+      room.winnerTeam === "RED"
+        ? room.settings.redTeamName
+        : room.winnerTeam === "GREEN"
+          ? room.settings.greenTeamName
+          : null;
+
+    persistArcadeSession({
+      roomCode: room.roomCode,
+      gameType: "HEX_LETTERS",
+      hostUserId: room.hostUserId,
+      name: room.settings.name,
+      language: room.settings.language,
+      status: isFinished ? "FINISHED" : "IN_PROGRESS",
+      currentRound: redCells + greenCells,
+      totalRounds: room.cells.length,
+      winnerName,
+      scoreboard: [
+        { name: room.settings.redTeamName, score: redCells, color: "#E11D48" },
+        { name: room.settings.greenTeamName, score: greenCells, color: "#10B981" },
+      ],
+    });
   }
 
   joinPlayer(params: {
@@ -510,6 +540,7 @@ export class HexLettersManager {
   }
 
   broadcastState(room: HexLettersRoom): void {
+    this.persistHistory(room);
     if (!this.io) return;
     this.io.to(`hx:${room.roomCode}`).emit("hx:state", this.serializeRoom(room));
   }

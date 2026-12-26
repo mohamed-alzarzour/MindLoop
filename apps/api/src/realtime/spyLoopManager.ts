@@ -12,6 +12,7 @@ import {
   pickSpyRoundWord,
   type PickedSpyRoundWord,
 } from "../data/spy-words.js";
+import { persistArcadeSession } from "../services/arcadeHistory.js";
 import {
   ensureLiveController,
   isVerifiedHostSocket,
@@ -155,7 +156,34 @@ export class SpyLoopManager {
       createdAt: Date.now(),
     };
     this.rooms.set(roomCode, room);
+    this.persistHistory(room);
     return room;
+  }
+
+  private persistHistory(room: SpyLoopRoom): void {
+    const sorted = Array.from(room.players.values()).sort(
+      (a, b) => b.totalScore - a.totalScore
+    );
+    const isFinished = room.phase === "GAME_OVER";
+    const winnerName =
+      isFinished && sorted.length > 0 ? sorted[0].displayName : null;
+
+    persistArcadeSession({
+      roomCode: room.roomCode,
+      gameType: "SPY_LOOP",
+      hostUserId: room.hostUserId,
+      name: room.settings.name,
+      language: room.settings.language,
+      status: isFinished ? "FINISHED" : "IN_PROGRESS",
+      currentRound: room.currentRound,
+      totalRounds: room.settings.totalRounds,
+      winnerName,
+      scoreboard: sorted.map((p) => ({
+        name: p.displayName,
+        score: p.totalScore,
+        color: p.color,
+      })),
+    });
   }
 
   joinPlayer(params: {
@@ -640,6 +668,7 @@ export class SpyLoopManager {
   }
 
   broadcastState(room: SpyLoopRoom): void {
+    this.persistHistory(room);
     if (!this.io) return;
     const channel = `sp:${room.roomCode}`;
     const socketIds = this.io.sockets.adapter.rooms.get(channel);

@@ -14,6 +14,7 @@ import {
   pickMillionaireQuestion,
   type MillionaireQuestionItem,
 } from "../data/millionaire-questions.js";
+import { persistArcadeSession } from "../services/arcadeHistory.js";
 import {
   ensureLiveController,
   isVerifiedHostSocket,
@@ -172,7 +173,34 @@ export class MillionaireManager {
       createdAt: Date.now(),
     };
     this.rooms.set(roomCode, room);
+    this.persistHistory(room);
     return room;
+  }
+
+  private persistHistory(room: MillionaireRoom): void {
+    const sorted = Array.from(room.players.values()).sort(
+      (a, b) => b.prizeMoney + b.speedBonus - (a.prizeMoney + a.speedBonus)
+    );
+    const isFinished = room.phase === "GAME_OVER";
+    const winnerName =
+      isFinished && sorted.length > 0 ? sorted[0].displayName : null;
+
+    persistArcadeSession({
+      roomCode: room.roomCode,
+      gameType: "MILLIONAIRE",
+      hostUserId: room.hostUserId,
+      name: room.settings.name,
+      language: room.settings.language,
+      status: isFinished ? "FINISHED" : "IN_PROGRESS",
+      currentRound: Math.max(0, room.currentStepIndex + 1),
+      totalRounds: room.ladder.length,
+      winnerName,
+      scoreboard: sorted.map((p) => ({
+        name: p.displayName,
+        score: p.prizeMoney + p.speedBonus,
+        color: p.color,
+      })),
+    });
   }
 
   joinPlayer(params: {
@@ -700,6 +728,7 @@ export class MillionaireManager {
   }
 
   broadcastState(room: MillionaireRoom): void {
+    this.persistHistory(room);
     if (!this.io) return;
     const channel = `ml:${room.roomCode}`;
     const socketIds = this.io.sockets.adapter.rooms.get(channel);

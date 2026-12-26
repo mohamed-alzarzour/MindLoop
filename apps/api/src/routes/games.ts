@@ -27,6 +27,13 @@ import {
 import { prisma } from "../lib/prisma.js";
 import { config } from "../config.js";
 import { requireAuth } from "../middleware/auth.js";
+import { letterRushManager } from "../realtime/letterRushManager.js";
+import { hexLettersManager } from "../realtime/hexLettersManager.js";
+import { codenamesManager } from "../realtime/codenamesManager.js";
+import { bluffLoopManager } from "../realtime/bluffLoopManager.js";
+import { millionaireManager } from "../realtime/millionaireManager.js";
+import { spyLoopManager } from "../realtime/spyLoopManager.js";
+import { auctionManager } from "../realtime/auctionManager.js";
 
 const createGameSchema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -420,19 +427,26 @@ export async function gameRoutes(app: FastifyInstance): Promise<void> {
     }
   );
 
-  // GET /api/games — Host's My Games list ("ألعابي")
+  // GET /api/games — Host's My Games list ("ألعابي"): BOTH Trivia Board sessions AND all 7 Arcade Party Hub games!
   app.get(
     "/api/games",
     { preHandler: [requireAuth] },
     async (request, reply) => {
-      const sessions = await prisma.gameSession.findMany({
-        where: { hostUserId: request.currentUser!.id },
-        include: {
-          teams: { orderBy: { orderIndex: "asc" } },
-        },
-        orderBy: { updatedAt: "desc" },
-        take: 50,
-      });
+      const [sessions, arcadeRows] = await Promise.all([
+        prisma.gameSession.findMany({
+          where: { hostUserId: request.currentUser!.id },
+          include: {
+            teams: { orderBy: { orderIndex: "asc" } },
+          },
+          orderBy: { updatedAt: "desc" },
+          take: 50,
+        }),
+        prisma.arcadeSession.findMany({
+          where: { hostUserId: request.currentUser!.id },
+          orderBy: { updatedAt: "desc" },
+          take: 50,
+        }),
+      ]);
 
       const games = sessions.map((s) => {
         const bs = s.boardState as unknown as GameBoardState | null;
@@ -465,7 +479,47 @@ export async function gameRoutes(app: FastifyInstance): Promise<void> {
         };
       });
 
-      return reply.send({ games });
+      const isArcadeLive = (gameType: string, roomCode: string): boolean => {
+        switch (gameType) {
+          case "LETTER_RUSH":
+            return Boolean(letterRushManager.getRoom(roomCode));
+          case "HEX_LETTERS":
+            return Boolean(hexLettersManager.getRoom(roomCode));
+          case "CODENAMES":
+            return Boolean(codenamesManager.getRoom(roomCode));
+          case "BLUFF_LOOP":
+            return Boolean(bluffLoopManager.getRoom(roomCode));
+          case "MILLIONAIRE":
+            return Boolean(millionaireManager.getRoom(roomCode));
+          case "SPY_LOOP":
+            return Boolean(spyLoopManager.getRoom(roomCode));
+          case "AUCTION":
+            return Boolean(auctionManager.getRoom(roomCode));
+          default:
+            return false;
+        }
+      };
+
+      const arcadeGames = arcadeRows.map((a) => ({
+        id: a.id,
+        roomCode: a.roomCode,
+        gameType: a.gameType,
+        name: a.name,
+        language: a.language,
+        status: a.status,
+        currentRound: a.currentRound,
+        totalRounds: a.totalRounds,
+        winnerName: a.winnerName,
+        scoreboard: Array.isArray(a.scoreboard)
+          ? (a.scoreboard as Array<{ name: string; score: number; color: string }>)
+          : [],
+        isLive: isArcadeLive(a.gameType, a.roomCode),
+        createdAt: a.createdAt,
+        updatedAt: a.updatedAt,
+        finishedAt: a.finishedAt,
+      }));
+
+      return reply.send({ games, arcadeGames });
     }
   );
 

@@ -140,5 +140,58 @@ describe("MindLoop Party Hub — Letter Rush (إنسان حيوان نبات ج�
     expect(guestJoin.statusCode).toBe(201);
     expect(guestJoin.json().join.displayName).toBe("نورة الضيفة");
     expect(guestJoin.json().join.avatarUrl).toBe("/images/avatars/cat.svg");
+
+    // Verify Computer/TV Host direct cell judging (mark any answer wrong = 0 pts or accept!)
+    const { letterRushManager } = await import("./realtime/letterRushManager.js");
+    const room = letterRushManager.getRoom(roomCode)!;
+    const p1Id = authJoin.json().join.playerId;
+    const p2Id = guestJoin.json().join.playerId;
+    room.phase = "TYPING";
+    room.currentRound = 1;
+    room.currentLetter = "أ";
+    room.drafts[p1Id] = { person: "أحمد", animal: "أسد", country: "ألمانيا" };
+    room.drafts[p2Id] = { person: "أمل", animal: "الأسد", country: "مصر" };
+    letterRushManager.lockRoundAndScore(room);
+
+    // Initially: animal is duplicate (10 each), p2 country "مصر" is INVALID_LETTER (0)
+    expect(room.lastScoring?.cells[p1Id].animal.status).toBe("DUPLICATE");
+    expect(room.lastScoring?.cells[p1Id].animal.points).toBe(10);
+    expect(room.lastScoring?.cells[p2Id].animal.points).toBe(10);
+    expect(room.lastScoring?.cells[p2Id].country.status).toBe("INVALID_LETTER");
+
+    // Host marks p1's "أسد" WRONG -> p1 drops to 0 AND p2's "الأسد" upgrades to UNIQUE (20)!
+    letterRushManager.hostJudgeCell(room, p1Id, "animal", "REJECT");
+    expect(room.lastScoring?.cells[p1Id].animal.status).toBe("REJECTED");
+    expect(room.lastScoring?.cells[p1Id].animal.points).toBe(0);
+    expect(room.lastScoring?.cells[p2Id].animal.status).toBe("UNIQUE");
+    expect(room.lastScoring?.cells[p2Id].animal.points).toBe(20);
+
+    // Host marks p1's "أسد" OK again -> both return to DUPLICATE (10 each)
+    letterRushManager.hostJudgeCell(room, p1Id, "animal", "ACCEPT");
+    expect(room.lastScoring?.cells[p1Id].animal.status).toBe("DUPLICATE");
+    expect(room.lastScoring?.cells[p1Id].animal.points).toBe(10);
+    expect(room.lastScoring?.cells[p2Id].animal.points).toBe(10);
+
+    // Commit round and verify the arcade game is persisted & returned by GET /api/games ("ألعابي")!
+    letterRushManager.commitRoundScores(room);
+    await new Promise((r) => setTimeout(r, 150));
+
+    const myGamesRes = await app.inject({
+      method: "GET",
+      url: "/api/games",
+      headers: { Authorization: `Bearer ${hostToken}` },
+    });
+    expect(myGamesRes.statusCode).toBe(200);
+    const savedArcade = myGamesRes
+      .json()
+      .arcadeGames.find((a: { roomCode: string }) => a.roomCode === roomCode);
+    expect(savedArcade).toBeTruthy();
+    expect(savedArcade.gameType).toBe("LETTER_RUSH");
+    expect(savedArcade.isLive).toBe(true);
+    expect(savedArcade.currentRound).toBe(1);
+
+    // Cleanup test arcade record
+    const { prisma } = await import("./lib/prisma.js");
+    await prisma.arcadeSession.deleteMany({ where: { roomCode } });
   });
 });
