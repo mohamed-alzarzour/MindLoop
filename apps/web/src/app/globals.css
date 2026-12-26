@@ -2,6 +2,8 @@
 
 /* Default Theme: Studio Crimson (Dark Mode) */
 :root {
+  --font-cairo: "Cairo", system-ui, -apple-system, sans-serif;
+  --font-jakarta: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --ml-bg: #111318;
   --ml-bg-elevated: #171a21;
   --ml-surface: #1c1f28;
