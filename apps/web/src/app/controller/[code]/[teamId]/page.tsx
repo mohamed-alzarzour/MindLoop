@@ -5,6 +5,7 @@ import { io, type Socket } from "socket.io-client";
 import {
   Bell,
   CheckCircle2,
+  Flame,
   Gamepad2,
   Rocket,
   Send,
@@ -283,13 +284,14 @@ export default function TeamPhoneControllerPage({
       {/* BOARD PHASE ON PHONE */}
       {room.tvMatchStarted && board.phase === "BOARD" && (
         <div className="space-y-4">
-          {/* Pre-question DOUBLE POINTS (2x) — ONLY on your turn BEFORE choosing a tile! */}
+          {/* Pre-question DOUBLE POINTS (2x) — ONLY on your turn BEFORE choosing a tile (mutually exclusive with THE_PIT)! */}
           {isMyTurn &&
             myTeam &&
             myTeam.lifelines.some(
               (l) => l.id === "DOUBLE_POINTS" && !l.used
             ) &&
-            !myTeam.doublePointsActive && (
+            !myTeam.doublePointsActive &&
+            !myTeam.pitTargetTeamId && (
               <button
                 type="button"
                 onClick={() => useOwnLifeline("DOUBLE_POINTS")}
@@ -322,6 +324,47 @@ export default function TeamPhoneControllerPage({
               {isAr
                 ? "⚡ دبل النقاط 2× مفعّل! اختاروا السؤال الآن!"
                 : "⚡ Double Points 2× Armed! Pick Your Tile Now!"}
+            </div>
+          )}
+
+          {/* Pre-question THE PIT — ONLY on your turn BEFORE choosing a tile (mutually exclusive with DOUBLE_POINTS)! */}
+          {isMyTurn &&
+            myTeam &&
+            myTeam.lifelines.some((l) => l.id === "THE_PIT" && !l.used) &&
+            !myTeam.pitTargetTeamId &&
+            !myTeam.doublePointsActive && (
+              <button
+                type="button"
+                onClick={() => useOwnLifeline("THE_PIT")}
+                className="w-full py-3.5 rounded-2xl text-xs font-black border-2 inline-flex items-center justify-center gap-2 cursor-pointer"
+                style={{
+                  borderColor: "var(--ml-danger)",
+                  color: "var(--ml-danger)",
+                  backgroundColor:
+                    "color-mix(in srgb, var(--ml-danger) 14%, transparent)",
+                }}
+              >
+                <Flame className="w-4 h-4" />
+                {isAr
+                  ? "🔥 فعّل الحفرة قبل اختيار السؤال (اختر خصمك!)"
+                  : "🔥 Arm The Pit Before Picking a Tile!"}
+              </button>
+            )}
+
+          {myTeam?.pitTargetTeamId && (
+            <div
+              className="w-full py-3 px-4 rounded-2xl text-xs font-black text-center border-2 flex items-center justify-center gap-2"
+              style={{
+                borderColor: "var(--ml-danger)",
+                color: "var(--ml-danger)",
+                backgroundColor:
+                  "color-mix(in srgb, var(--ml-danger) 20%, transparent)",
+              }}
+            >
+              <Flame className="w-4 h-4" />
+              {isAr
+                ? `🔥 الحفرة مفعّلة ضد «${board.teams.find((t) => t.id === myTeam.pitTargetTeamId)?.name || ""}»! اختاروا السؤال الآن!`
+                : `🔥 The Pit armed against ${board.teams.find((t) => t.id === myTeam.pitTargetTeamId)?.name || ""}! Pick your tile!`}
             </div>
           )}
 
@@ -429,10 +472,14 @@ export default function TeamPhoneControllerPage({
             </p>
           </div>
 
-          {/* MY TEAM'S EXCLUSIVE DURING-QUESTION POWER-UPS (SHIELD & DOUBLE_POINTS are pre-question only!) */}
+          {/* MY TEAM'S EXCLUSIVE DURING-QUESTION POWER-UPS (SHIELD, DOUBLE_POINTS & THE_PIT are pre-question only!) */}
           {myTeam &&
             myTeam.lifelines.some(
-              (l) => !l.used && l.id !== "SHIELD" && l.id !== "DOUBLE_POINTS"
+              (l) =>
+                !l.used &&
+                l.id !== "SHIELD" &&
+                l.id !== "DOUBLE_POINTS" &&
+                l.id !== "THE_PIT"
             ) && (
               <div className="ml-card p-4 space-y-2">
                 <div className="text-xs font-black" style={{ color: "var(--ml-text-muted)" }}>
@@ -441,7 +488,11 @@ export default function TeamPhoneControllerPage({
                 <div className="flex flex-wrap gap-2">
                   {myTeam.lifelines
                     .filter(
-                      (l) => !l.used && l.id !== "SHIELD" && l.id !== "DOUBLE_POINTS"
+                      (l) =>
+                        !l.used &&
+                        l.id !== "SHIELD" &&
+                        l.id !== "DOUBLE_POINTS" &&
+                        l.id !== "THE_PIT"
                     )
                     .map((l) => (
                       <button

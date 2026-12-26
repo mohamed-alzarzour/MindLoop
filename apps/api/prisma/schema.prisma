@@ -114,10 +114,13 @@ enum PaymentStatus {
 // ============================================================
 
 model User {
-  id               String    @id @default(uuid())
-  email            String    @unique
-  emailVerified    Boolean   @default(false)
-  passwordHash     String
+  id                         String    @id @default(uuid())
+  email                      String    @unique
+  emailVerified              Boolean   @default(false)
+  emailVerificationTokenHash String?   @unique
+  emailVerificationExpiresAt DateTime?
+  emailVerificationSentAt    DateTime?
+  passwordHash               String
   firstName        String
   lastName         String
   phoneCountryCode String?   @default("+965")

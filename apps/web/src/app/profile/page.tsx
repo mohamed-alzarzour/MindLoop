@@ -2,7 +2,19 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Camera, Check, Coins, KeyRound, Palette, Sparkles, Upload, User } from "lucide-react";
+import {
+  Camera,
+  Check,
+  CheckCircle2,
+  Coins,
+  KeyRound,
+  MailWarning,
+  Palette,
+  RefreshCw,
+  Sparkles,
+  Upload,
+  User,
+} from "lucide-react";
 import type { AuthUserDTO } from "@mindloop/shared";
 import { useApp } from "@/providers/AppProvider";
 import { ThemeGridPicker } from "@/components/ThemeGridPicker";
@@ -31,6 +43,8 @@ export default function ProfilePage() {
   const [newPassword, setNewPassword] = useState("");
   const [pwStatus, setPwStatus] = useState<string | null>(null);
   const [pwError, setPwError] = useState<string | null>(null);
+  const [resendingEmail, setResendingEmail] = useState(false);
+  const [verifyFeedback, setVerifyFeedback] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -148,6 +162,28 @@ export default function ProfilePage() {
     }
   };
 
+  const handleResendVerification = async () => {
+    setResendingEmail(true);
+    setVerifyFeedback(null);
+    try {
+      await apiFetch("/api/auth/resend-verification", {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
+      setVerifyFeedback(
+        isAr
+          ? "✓ تم إرسال رابط التفعيل إلى بريدك الإلكتروني!"
+          : "✓ Verification email sent!"
+      );
+    } catch (err) {
+      setVerifyFeedback(
+        err instanceof ApiError ? err.message : "Failed to resend"
+      );
+    } finally {
+      setResendingEmail(false);
+    }
+  };
+
   const tabs: Array<{ id: Tab; label: string; icon: React.ReactNode }> = [
     { id: "info", label: t.profile.tabInfo, icon: <User className="w-4 h-4" /> },
     { id: "appearance", label: t.profile.tabAppearance, icon: <Palette className="w-4 h-4" /> },
@@ -186,15 +222,53 @@ export default function ProfilePage() {
             <p className="text-xs mt-0.5" dir="ltr" style={{ color: "var(--ml-text-muted)" }}>
               {user.email}
             </p>
-            <span
-              className="inline-block mt-2 text-[11px] font-bold px-2.5 py-0.5 rounded-full"
-              style={{
-                backgroundColor: "color-mix(in srgb, var(--ml-primary) 18%, transparent)",
-                color: "var(--ml-primary)",
-              }}
-            >
-              {t.profile.roleLabel}: {user.role}
-            </span>
+            <div className="flex flex-wrap items-center gap-2 mt-2">
+              <span
+                className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full"
+                style={{
+                  backgroundColor: "color-mix(in srgb, var(--ml-primary) 18%, transparent)",
+                  color: "var(--ml-primary)",
+                }}
+              >
+                {t.profile.roleLabel}: {user.role}
+              </span>
+              {user.emailVerified ? (
+                <span
+                  className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full"
+                  style={{
+                    backgroundColor: "color-mix(in srgb, var(--ml-success) 18%, transparent)",
+                    color: "var(--ml-success)",
+                  }}
+                >
+                  <CheckCircle2 className="w-3 h-3" />
+                  {isAr ? "البريد موثّق" : "Email Verified"}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  disabled={resendingEmail}
+                  onClick={() => void handleResendVerification()}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border cursor-pointer disabled:opacity-50"
+                  style={{
+                    backgroundColor: "color-mix(in srgb, var(--ml-accent) 16%, transparent)",
+                    borderColor: "var(--ml-accent)",
+                    color: "var(--ml-accent)",
+                  }}
+                >
+                  {resendingEmail ? (
+                    <RefreshCw className="w-3 h-3 animate-spin" />
+                  ) : (
+                    <MailWarning className="w-3 h-3" />
+                  )}
+                  {isAr ? "غير مؤكد — أرسل رابط التفعيل" : "Unverified — Resend Link"}
+                </button>
+              )}
+            </div>
+            {verifyFeedback && (
+              <p className="text-[11px] font-bold mt-1.5" style={{ color: "var(--ml-accent)" }}>
+                {verifyFeedback}
+              </p>
+            )}
           </div>
         </div>
 

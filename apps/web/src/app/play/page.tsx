@@ -396,9 +396,17 @@ export default function PlaySetupPage() {
         router.push(`/game/${res.game.id}`);
       }
     } catch (err) {
-      setErrorMsg(
-        err instanceof ApiError ? err.message : "Failed to create game"
-      );
+      if (err instanceof ApiError && err.code === "EMAIL_NOT_VERIFIED") {
+        setErrorMsg(
+          isAr
+            ? "يرجى تأكيد بريدك الإلكتروني أولاً (من الرسالة المرسلة لك أو من أعلى الصفحة) لإنشاء غرف الأونلاين أو التلفزيون+QR. يمكنك اللعب بوضع الشاشة الواحدة مباشرة!"
+            : "Please verify your email address first to host Online or TV+QR rooms. You can still play Shared Screen right away!"
+        );
+      } else {
+        setErrorMsg(
+          err instanceof ApiError ? err.message : "Failed to create game"
+        );
+      }
     } finally {
       setCreating(false);
     }

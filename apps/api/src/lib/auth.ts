@@ -48,8 +48,9 @@ export function toAuthUserDTO(
 export function setAuthCookie(reply: FastifyReply, token: string): void {
   reply.setCookie(AUTH_COOKIE_NAME, token, {
     httpOnly: true,
-    sameSite: "lax",
+    sameSite: config.cookieSameSite,
     secure: config.isProd,
+    ...(config.cookieDomain ? { domain: config.cookieDomain } : {}),
     path: "/",
     maxAge: 60 * 60 * 24 * 14, // 14 days
   });
@@ -58,8 +59,9 @@ export function setAuthCookie(reply: FastifyReply, token: string): void {
 export function clearAuthCookie(reply: FastifyReply): void {
   reply.clearCookie(AUTH_COOKIE_NAME, {
     httpOnly: true,
-    sameSite: "lax",
+    sameSite: config.cookieSameSite,
     secure: config.isProd,
+    ...(config.cookieDomain ? { domain: config.cookieDomain } : {}),
     path: "/",
   });
 }

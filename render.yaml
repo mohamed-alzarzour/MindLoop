@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: mindloop-api
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm install && npm run build:api
+    startCommand: npm run start:api
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_HOST
+        value: 0.0.0.0
+      - key: WEB_ORIGIN
+        value: https://mindloop.moha5o.me
+      - key: CORS_ORIGINS
+        value: https://mindloop.moha5o.me,https://www.mindloop.moha5o.me
+      - key: COOKIE_DOMAIN
+        value: .moha5o.me
+      - key: FREE_MODE
+        value: "true"
+      - key: MEDIA_STORAGE
+        value: uploadthing
+      - key: RESEND_FROM_EMAIL
+        value: MindLoop <noreply@mindloop.moha5o.me>
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECRET
+        generateValue: true
+      - key: UPLOADTHING_TOKEN
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

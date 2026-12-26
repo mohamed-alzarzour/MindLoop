@@ -3,7 +3,7 @@ import { z } from "zod";
 import { createLetterRushRoomSchema, safeImageRefSchema } from "@mindloop/shared";
 import { prisma } from "../lib/prisma.js";
 import { AUTH_COOKIE_NAME } from "../lib/auth.js";
-import { requireAuth, type JwtPayload } from "../middleware/auth.js";
+import { requireAuth, requireVerifiedEmail, type JwtPayload } from "../middleware/auth.js";
 import { letterRushManager } from "../realtime/letterRushManager.js";
 import { hexLettersManager } from "../realtime/hexLettersManager.js";
 import { codenamesManager } from "../realtime/codenamesManager.js";
@@ -115,7 +115,7 @@ export async function letterRushRoutes(app: FastifyInstance): Promise<void> {
   // POST /api/arcade/letter-rush/rooms — Host creates a new Letter Rush party room
   app.post(
     "/api/arcade/letter-rush/rooms",
-    { preHandler: [requireAuth] },
+    { preHandler: [requireAuth, requireVerifiedEmail] },
     async (request, reply) => {
       const parsed = createLetterRushRoomSchema.safeParse(request.body);
       if (!parsed.success) {

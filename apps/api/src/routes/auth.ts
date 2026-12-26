@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { z } from "zod";
 import {
   ColorMode,
   CreditTxType,
@@ -23,6 +24,12 @@ import {
 } from "../lib/auth.js";
 import { requireAuth } from "../middleware/auth.js";
 import { config } from "../config.js";
+import {
+  EMAIL_RESEND_COOLDOWN_MS,
+  generateEmailVerificationToken,
+  hashVerificationToken,
+  sendVerificationEmail,
+} from "../services/email.js";
 
 const STARTER_GAME_CREDITS = 3;
 
@@ -54,6 +61,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       data.birthDate && !Number.isNaN(Date.parse(data.birthDate))
         ? new Date(data.birthDate)
         : null;
+    const verification = generateEmailVerificationToken();
 
     let user;
     try {
@@ -61,6 +69,10 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
         const created = await tx.user.create({
           data: {
             email: data.email,
+            emailVerified: false,
+            emailVerificationTokenHash: verification.tokenHash,
+            emailVerificationExpiresAt: verification.expiresAt,
+            emailVerificationSentAt: new Date(),
             passwordHash,
             firstName: data.firstName,
             lastName: data.lastName,
@@ -104,6 +116,13 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       throw err;
     }
 
+    const emailResult = await sendVerificationEmail({
+      to: user.email,
+      firstName: user.firstName,
+      lang: user.preferredLang === "EN" ? "EN" : "AR",
+      rawToken: verification.rawToken,
+    });
+
     const token = app.jwt.sign(
       { sub: user.id, role: user.role, tv: user.tokenVersion },
       { expiresIn: "14d" }
@@ -114,6 +133,132 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       user: toAuthUserDTO(user),
       token,
       freeMode: config.freeMode,
+      verificationEmailSent: emailResult.sent,
+    });
+  });
+
+  // POST /api/auth/resend-verification — Sends a fresh verification email via Resend (60s cooldown)
+  app.post(
+    "/api/auth/resend-verification",
+    { preHandler: [requireAuth] },
+    async (request, reply) => {
+      const user = request.currentUser!;
+      if (user.emailVerified) {
+        return reply.send({ ok: true, alreadyVerified: true });
+      }
+
+      if (user.emailVerificationSentAt) {
+        const elapsed = Date.now() - user.emailVerificationSentAt.getTime();
+        if (elapsed < EMAIL_RESEND_COOLDOWN_MS) {
+          const retryAfterSeconds = Math.ceil(
+            (EMAIL_RESEND_COOLDOWN_MS - elapsed) / 1000
+          );
+          return reply.status(429).send({
+            error: "RATE_LIMITED",
+            message: `Please wait ${retryAfterSeconds}s before requesting another verification email`,
+            retryAfterSeconds,
+          });
+        }
+      }
+
+      const verification = generateEmailVerificationToken();
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          emailVerificationTokenHash: verification.tokenHash,
+          emailVerificationExpiresAt: verification.expiresAt,
+          emailVerificationSentAt: new Date(),
+        },
+      });
+
+      const emailResult = await sendVerificationEmail({
+        to: user.email,
+        firstName: user.firstName,
+        lang: user.preferredLang === "EN" ? "EN" : "AR",
+        rawToken: verification.rawToken,
+      });
+
+      return reply.send({
+        ok: true,
+        sent: emailResult.sent,
+        reason: emailResult.reason,
+      });
+    }
+  );
+
+  const verifyEmailHandler = async (rawToken: string) => {
+    const tokenHash = hashVerificationToken(rawToken);
+    const user = await prisma.user.findUnique({
+      where: { emailVerificationTokenHash: tokenHash },
+      include: { wallet: true },
+    });
+
+    if (
+      !user ||
+      !user.emailVerificationExpiresAt ||
+      user.emailVerificationExpiresAt.getTime() < Date.now()
+    ) {
+      return null;
+    }
+
+    return prisma.user.update({
+      where: { id: user.id },
+      data: {
+        emailVerified: true,
+        emailVerificationTokenHash: null,
+        emailVerificationExpiresAt: null,
+      },
+      include: { wallet: true },
+    });
+  };
+
+  // POST /api/auth/verify-email — Confirm email address using verification token from Resend link
+  app.post("/api/auth/verify-email", async (request, reply) => {
+    const parsed = z
+      .object({ token: z.string().trim().min(16).max(256) })
+      .safeParse(request.body);
+    if (!parsed.success) {
+      return reply.status(400).send({
+        error: "INVALID_TOKEN",
+        message: "Verification token is missing or malformed",
+      });
+    }
+
+    const verifiedUser = await verifyEmailHandler(parsed.data.token);
+    if (!verifiedUser) {
+      return reply.status(400).send({
+        error: "INVALID_OR_EXPIRED_TOKEN",
+        message: "Verification link is invalid or has expired",
+      });
+    }
+
+    return reply.send({
+      ok: true,
+      user: toAuthUserDTO(verifiedUser),
+    });
+  });
+
+  // GET /api/auth/verify-email?token=... — Convenience GET endpoint
+  app.get("/api/auth/verify-email", async (request, reply) => {
+    const { token } = request.query as { token?: string };
+    if (!token || token.trim().length < 16) {
+      return reply.status(400).send({
+        error: "INVALID_TOKEN",
+        message: "Verification token is missing or malformed",
+      });
+    }
+
+    const verifiedUser = await verifyEmailHandler(token);
+    if (!verifiedUser) {
+      return reply.status(400).send({
+        error: "INVALID_OR_EXPIRED_TOKEN",
+        message: "Verification link is invalid or has expired",
+      });
+    }
+
+    return reply.send({
+      ok: true,
+      user: toAuthUserDTO(verifiedUser),
     });
   });
 

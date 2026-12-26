@@ -6,7 +6,7 @@ import {
 } from "@mindloop/shared";
 import { prisma } from "../lib/prisma.js";
 import { AUTH_COOKIE_NAME } from "../lib/auth.js";
-import { requireAuth, type JwtPayload } from "../middleware/auth.js";
+import { requireAuth, requireVerifiedEmail, type JwtPayload } from "../middleware/auth.js";
 import { millionaireManager } from "../realtime/millionaireManager.js";
 
 const joinMillionaireSchema = z.object({
@@ -17,7 +17,7 @@ const joinMillionaireSchema = z.object({
 export async function millionaireRoutes(app: FastifyInstance): Promise<void> {
   app.post(
     "/api/arcade/millionaire/rooms",
-    { preHandler: [requireAuth] },
+    { preHandler: [requireAuth, requireVerifiedEmail] },
     async (request, reply) => {
       const parsed = createMillionaireRoomSchema.safeParse(request.body);
       if (!parsed.success) {

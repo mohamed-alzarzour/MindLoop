@@ -92,6 +92,20 @@ export async function gameRoutes(app: FastifyInstance): Promise<void> {
       const data = parsed.data;
       const host = request.currentUser!;
 
+      // Require verified email to host Online or TV+Phone QR rooms (Shared Screen works immediately!)
+      if (
+        (data.settings.mode === "ONLINE" ||
+          data.settings.mode === "TV_CONTROLLER") &&
+        host.role === "PLAYER" &&
+        !host.emailVerified
+      ) {
+        return reply.status(403).send({
+          error: "EMAIL_NOT_VERIFIED",
+          message:
+            "Please verify your email address first to host Online or TV QR rooms.",
+        });
+      }
+
       // Credit check when commercial mode is active
       if (!config.freeMode) {
         const balance = host.wallet?.gameCredits ?? 0;

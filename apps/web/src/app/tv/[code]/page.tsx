@@ -566,6 +566,11 @@ export default function BigScreenTvDisplayPage({
                 <Zap className="w-3.5 h-3.5" /> 2×
               </span>
             )}
+            {currentTeam.pitTargetTeamId && board.phase === "BOARD" && (
+              <span className="px-2 py-0.5 rounded-full text-xs bg-black/30 inline-flex items-center gap-1">
+                <Flame className="w-3.5 h-3.5" /> {isAr ? "الحفرة" : "PIT"}
+              </span>
+            )}
           </div>
         )}
 
@@ -1025,6 +1030,19 @@ export default function BigScreenTvDisplayPage({
                       }}
                     >
                       <Zap className="w-3 h-3" /> 2×
+                    </span>
+                  )}
+
+                  {tm.pitTargetTeamId && (
+                    <span
+                      className="text-[10px] font-black inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full"
+                      style={{
+                        backgroundColor:
+                          "color-mix(in srgb, var(--ml-danger) 20%, transparent)",
+                        color: "var(--ml-danger)",
+                      }}
+                    >
+                      <Flame className="w-3 h-3" /> {isAr ? "حفرة" : "Pit"}
                     </span>
                   )}
 

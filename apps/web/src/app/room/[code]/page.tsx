@@ -6,6 +6,7 @@ import { io, type Socket } from "socket.io-client";
 import {
   Bell,
   CheckCircle2,
+  Flame,
   Lightbulb,
   Send,
   ShieldCheck,
@@ -92,6 +93,8 @@ export default function OnlinePlayerRoomPage({
   const [submitFeedback, setSubmitFeedback] = useState<string | null>(null);
   const [attemptsLeft, setAttemptsLeft] = useState<number | null>(null);
   const [displaySeconds, setDisplaySeconds] = useState(0);
+  const [pendingTargetLifeline, setPendingTargetLifeline] =
+    useState<LifelineId | null>(null);
 
   // Restore saved credentials for this room if present
   useEffect(() => {
@@ -317,25 +320,26 @@ export default function OnlinePlayerRoomPage({
     );
   };
 
-  const triggerTeamLifeline = (lifelineId: LifelineId) => {
+  const triggerTeamLifeline = (lifelineId: LifelineId, targetTeamId?: string) => {
     if (!myTeam) return;
     const def = LIFELINES[lifelineId];
-    if (def.requiresTargetTeam) {
-      const target = board.teams.find((t) => t.id !== myTeam.id);
-      if (!target) return;
-      socketRef.current?.emit("game:use_lifeline", {
+    if (def.requiresTargetTeam && !targetTeamId) {
+      setPendingTargetLifeline(lifelineId);
+      return;
+    }
+    setPendingTargetLifeline(null);
+    socketRef.current?.emit(
+      "game:use_lifeline",
+      {
         roomCode,
         teamId: myTeam.id,
         lifelineId,
-        targetTeamId: target.id,
-      });
-      return;
-    }
-    socketRef.current?.emit("game:use_lifeline", {
-      roomCode,
-      teamId: myTeam.id,
-      lifelineId,
-    });
+        targetTeamId,
+      },
+      (res: { ok: boolean; error?: string }) => {
+        if (!res.ok && res.error) setSubmitFeedback(res.error);
+      }
+    );
   };
 
   return (
@@ -439,7 +443,8 @@ export default function OnlinePlayerRoomPage({
             {myTeam &&
               myTeam.id === currentTeam.id &&
               myTeam.lifelines.some((l) => l.id === "DOUBLE_POINTS" && !l.used) &&
-              !myTeam.doublePointsActive && (
+              !myTeam.doublePointsActive &&
+              !myTeam.pitTargetTeamId && (
                 <button
                   type="button"
                   onClick={() => triggerTeamLifeline("DOUBLE_POINTS")}
@@ -463,6 +468,39 @@ export default function OnlinePlayerRoomPage({
               >
                 <Zap className="w-4 h-4" />
                 {isAr ? "⚡ دبل النقاط 2× مفعّل للسؤال القادم!" : "⚡ Double Points 2× Armed!"}
+              </span>
+            )}
+
+            {myTeam &&
+              myTeam.id === currentTeam.id &&
+              myTeam.lifelines.some((l) => l.id === "THE_PIT" && !l.used) &&
+              !myTeam.pitTargetTeamId &&
+              !myTeam.doublePointsActive && (
+                <button
+                  type="button"
+                  onClick={() => triggerTeamLifeline("THE_PIT")}
+                  className="ml-btn-secondary px-5 py-2.5 text-xs inline-flex items-center gap-2 cursor-pointer"
+                  style={{ borderColor: "var(--ml-danger)", color: "var(--ml-danger)" }}
+                >
+                  <Flame className="w-4 h-4" />
+                  {isAr
+                    ? "تفعيل الحفرة قبل اختيار السؤال"
+                    : "Arm The Pit Pre-Question"}
+                </button>
+              )}
+
+            {myTeam?.pitTargetTeamId && (
+              <span
+                className="px-4 py-2 rounded-xl text-xs font-black inline-flex items-center gap-1.5"
+                style={{
+                  backgroundColor: "color-mix(in srgb, var(--ml-danger) 18%, transparent)",
+                  color: "var(--ml-danger)",
+                }}
+              >
+                <Flame className="w-4 h-4" />
+                {isAr
+                  ? `🔥 الحفرة مفعّلة ضد «${board.teams.find((t) => t.id === myTeam.pitTargetTeamId)?.name || ""}»!`
+                  : `🔥 The Pit Armed!`}
               </span>
             )}
 
@@ -623,12 +661,20 @@ export default function OnlinePlayerRoomPage({
           {/* Player's own team during-question lifelines */}
           {myTeam &&
             myTeam.lifelines.some(
-              (l) => !l.used && l.id !== "SHIELD" && l.id !== "DOUBLE_POINTS"
+              (l) =>
+                !l.used &&
+                l.id !== "SHIELD" &&
+                l.id !== "DOUBLE_POINTS" &&
+                l.id !== "THE_PIT"
             ) && (
               <div className="flex flex-wrap justify-center gap-2 pt-3 border-t" style={{ borderColor: "var(--ml-border)" }}>
                 {myTeam.lifelines
                   .filter(
-                    (l) => !l.used && l.id !== "SHIELD" && l.id !== "DOUBLE_POINTS"
+                    (l) =>
+                      !l.used &&
+                      l.id !== "SHIELD" &&
+                      l.id !== "DOUBLE_POINTS" &&
+                      l.id !== "THE_PIT"
                   )
                   .map((l) => (
                     <button
@@ -692,6 +738,45 @@ export default function OnlinePlayerRoomPage({
           <Link href="/" className="ml-btn-primary inline-block px-6 py-2.5 text-sm">
             {isAr ? "الصفحة الرئيسية" : "Back Home"}
           </Link>
+        </div>
+      )}
+
+      {/* Target Team Modal for Pre-Question THE_PIT / BLOCK_OPPONENT */}
+      {pendingTargetLifeline && myTeam && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75"
+          onClick={() => setPendingTargetLifeline(null)}
+        >
+          <div
+            className="ml-card p-5 max-w-xs w-full space-y-3 text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="font-black text-sm">
+              {isAr
+                ? `اختر الخصم لـ «${LIFELINES[pendingTargetLifeline].nameAr}»`
+                : `Pick Target for ${LIFELINES[pendingTargetLifeline].nameEn}`}
+            </h3>
+            {board.teams
+              .filter((tm) => tm.id !== myTeam.id)
+              .map((tm) => (
+                <button
+                  key={tm.id}
+                  type="button"
+                  onClick={() => triggerTeamLifeline(pendingTargetLifeline, tm.id)}
+                  className="w-full py-3 rounded-xl font-black text-white cursor-pointer"
+                  style={{ backgroundColor: tm.color }}
+                >
+                  {tm.name}
+                </button>
+              ))}
+            <button
+              type="button"
+              onClick={() => setPendingTargetLifeline(null)}
+              className="ml-btn-secondary w-full py-2 text-xs cursor-pointer"
+            >
+              {isAr ? "إلغاء" : "Cancel"}
+            </button>
+          </div>
         </div>
       )}
     </div>

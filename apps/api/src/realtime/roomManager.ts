@@ -832,12 +832,14 @@ export class OnlineRoomManager {
 
             if (
               payload.lifelineId === "SHIELD" ||
-              payload.lifelineId === "DOUBLE_POINTS"
+              payload.lifelineId === "DOUBLE_POINTS" ||
+              payload.lifelineId === "THE_PIT"
             ) {
               room.boardState = activatePreQuestionLifeline(
                 room.boardState,
                 payload.teamId,
-                payload.lifelineId
+                payload.lifelineId,
+                payload.targetTeamId
               );
             } else {
               room.boardState = activateQuestionLifeline(

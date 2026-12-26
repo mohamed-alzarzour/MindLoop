@@ -192,9 +192,17 @@ export default function CommunityCreatorPage() {
       await loadInitial();
       await refreshUser();
     } catch (err) {
-      setErrorMsg(
-        err instanceof ApiError ? err.message : "Failed to submit category"
-      );
+      if (err instanceof ApiError && err.code === "EMAIL_NOT_VERIFIED") {
+        setErrorMsg(
+          isAr
+            ? "يرجى تأكيد بريدك الإلكتروني أولاً لتتمكن من إرسال فئات جديدة للمجتمع."
+            : "Please verify your email address first to submit community categories."
+        );
+      } else {
+        setErrorMsg(
+          err instanceof ApiError ? err.message : "Failed to submit category"
+        );
+      }
     } finally {
       setSubmitting(false);
     }
@@ -231,9 +239,17 @@ export default function CommunityCreatorPage() {
       );
       await loadInitial();
     } catch (err) {
-      setErrorMsg(
-        err instanceof ApiError ? err.message : "Failed to submit questions"
-      );
+      if (err instanceof ApiError && err.code === "EMAIL_NOT_VERIFIED") {
+        setErrorMsg(
+          isAr
+            ? "يرجى تأكيد بريدك الإلكتروني أولاً لتتمكن من إضافة أسئلة للمجتمع."
+            : "Please verify your email address first to submit community questions."
+        );
+      } else {
+        setErrorMsg(
+          err instanceof ApiError ? err.message : "Failed to submit questions"
+        );
+      }
     } finally {
       setSubmitting(false);
     }

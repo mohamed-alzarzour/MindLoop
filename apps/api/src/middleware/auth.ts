@@ -88,6 +88,33 @@ export function requirePermission(permission: Permission) {
   };
 }
 
+/**
+ * Allows ADMIN / SUPER_ADMIN or any PLAYER whose email is verified via Resend.
+ * Unverified players can still log in and play Shared Screen games immediately,
+ * while Online/TV QR hosting and community submissions require verified email.
+ */
+export async function requireVerifiedEmail(
+  request: FastifyRequest,
+  reply: FastifyReply
+): Promise<void> {
+  if (!request.currentUser) {
+    await requireAuth(request, reply);
+    if (reply.sent) return;
+  }
+
+  const user = request.currentUser;
+  if (!user) return;
+  if (user.role === "ADMIN" || user.role === "SUPER_ADMIN" || user.emailVerified) {
+    return;
+  }
+
+  return reply.status(403).send({
+    error: "EMAIL_NOT_VERIFIED",
+    message:
+      "Please verify your email address first to host online/QR rooms or submit community categories.",
+  });
+}
+
 export async function writeAuditLog(params: {
   actorId: string;
   action: string;

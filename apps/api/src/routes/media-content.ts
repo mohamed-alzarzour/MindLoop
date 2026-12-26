@@ -1,6 +1,4 @@
 import crypto from "crypto";
-import fs from "fs/promises";
-import path from "path";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import {
@@ -12,12 +10,12 @@ import {
 } from "@prisma/client";
 import { safeHttpUrlSchema, safeImageRefSchema } from "@mindloop/shared";
 import { prisma } from "../lib/prisma.js";
-import { config } from "../config.js";
 import {
   requireAuth,
   requirePermission,
   writeAuditLog,
 } from "../middleware/auth.js";
+import { storeUploadedMedia } from "../services/storage.js";
 
 const USER_IMAGE_MIME_MAP: Record<string, string> = {
   "image/png": ".png",
@@ -188,14 +186,18 @@ export async function mediaAndContentRoutes(app: FastifyInstance): Promise<void>
       }
 
       const filename = `user-${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
-      const uploadsDir = path.resolve(process.cwd(), "uploads");
-      await fs.mkdir(uploadsDir, { recursive: true });
-      await fs.writeFile(path.join(uploadsDir, filename), buffer);
+      const stored = await storeUploadedMedia({
+        buffer,
+        filename,
+        mimetype: file.mimetype,
+        localUrlMode: "relative",
+      });
 
       return reply.status(201).send({
-        url: `/uploads/${filename}`,
-        filename,
-        size: buffer.length,
+        url: stored.url,
+        filename: stored.filename,
+        size: stored.size,
+        provider: stored.provider,
       });
     }
   );
@@ -233,29 +235,32 @@ export async function mediaAndContentRoutes(app: FastifyInstance): Promise<void>
       }
 
       const filename = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${spec.ext}`;
-      const uploadsDir = path.resolve(process.cwd(), "uploads");
-      await fs.mkdir(uploadsDir, { recursive: true });
-      await fs.writeFile(path.join(uploadsDir, filename), buffer);
-
-      const url = `${config.mediaBaseUrl}/${filename}`;
+      const stored = await storeUploadedMedia({
+        buffer,
+        filename,
+        mimetype: file.mimetype,
+        localUrlMode: "absolute",
+      });
 
       await writeAuditLog({
         actorId: request.currentUser!.id,
         action: "MEDIA_UPLOADED",
         entityType: "Media",
-        entityId: filename,
+        entityId: stored.filename,
         metadata: {
           mimetype: file.mimetype,
           mediaType: spec.mediaType,
-          bytes: buffer.length,
+          bytes: stored.size,
+          provider: stored.provider,
         },
       });
 
       return reply.status(201).send({
-        url,
-        filename,
+        url: stored.url,
+        filename: stored.filename,
         mediaType: spec.mediaType,
-        size: buffer.length,
+        size: stored.size,
+        provider: stored.provider,
       });
     }
   );

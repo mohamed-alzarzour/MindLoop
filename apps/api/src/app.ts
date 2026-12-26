@@ -6,6 +6,7 @@ import jwt from "@fastify/jwt";
 import multipart from "@fastify/multipart";
 import fastifyStatic from "@fastify/static";
 import { config } from "./config.js";
+import { isOriginAllowed } from "./lib/cors.js";
 import { authRoutes } from "./routes/auth.js";
 import { catalogRoutes } from "./routes/catalog.js";
 import { adminRoutes } from "./routes/admin.js";
@@ -25,22 +26,12 @@ import { prisma } from "./lib/prisma.js";
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({
     logger: process.env.NODE_ENV !== "test",
+    trustProxy: true,
   });
 
   await app.register(cors, {
     origin: (origin, cb) => {
-      if (!origin) return cb(null, true);
-      const allowed = [
-        config.webOrigin,
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-      ];
-      if (
-        allowed.includes(origin) ||
-        /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|100\.\d+\.\d+\.\d+):\d+$/.test(
-          origin
-        )
-      ) {
+      if (isOriginAllowed(origin)) {
         return cb(null, true);
       }
       return cb(new Error("Not allowed by CORS"), false);
@@ -80,6 +71,8 @@ export async function buildApp(): Promise<FastifyInstance> {
         status: "ok",
         service: "mindloop-api",
         freeMode: config.freeMode,
+        mediaStorage: config.mediaStorage,
+        emailConfigured: Boolean(config.resendApiKey),
         timestamp: new Date().toISOString(),
       });
     } catch {

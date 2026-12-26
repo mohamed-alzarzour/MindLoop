@@ -38,13 +38,13 @@ export const LIFELINES: Record<LifelineId, LifelineDefinition> = {
   },
   THE_PIT: {
     id: "THE_PIT",
-    nameAr: "الحفرة",
-    nameEn: "The Pit",
+    nameAr: "الحفرة (قبل السؤال)",
+    nameEn: "The Pit (Pre-Pick)",
     descriptionAr:
-      "اختر خصماً: إذا جاوبت صح تأخذ النقاط وتخصمها من الخصم، وإذا أخطأت تُخصم منك.",
+      "تُفعَّل قبل اختيار السؤال (ضربة حظ!): اختر خصماً — إذا جاوبت صح تأخذ النقاط وتخصمها منه، وإذا أخطأت تُخصم منك. لا تُدمج مع دبل النقاط.",
     descriptionEn:
-      "Target an opponent: answer right to gain points & deduct from them; miss and you lose points.",
-    timing: "BOTH",
+      "Must be activated before choosing a question: target an opponent — answer right to gain & deduct from them; miss and you lose points. Cannot stack with Double Points.",
+    timing: "BEFORE_QUESTION",
     requiresTimer: false,
     requiresTargetTeam: true,
     icon: "Flame",
@@ -76,9 +76,9 @@ export const LIFELINES: Record<LifelineId, LifelineDefinition> = {
     nameAr: "دبل النقاط (قبل السؤال)",
     nameEn: "Double Points (2x — Pre-Pick)",
     descriptionAr:
-      "يُفعَّل قبل اختيار السؤال (ضربة حظ!): تضاعف النقاط عند الإجابة الصحيحة، وعند الخطأ يُخصم العادي فقط بدون تدبيل.",
+      "يُفعَّل قبل اختيار السؤال (ضربة حظ!): تضاعف النقاط عند الإجابة الصحيحة، وعند الخطأ يُخصم العادي فقط بدون تدبيل. لا تُدمج مع الحفرة.",
     descriptionEn:
-      "Must be activated before choosing a question (high-stakes luck!): 2x points if correct; wrong-answer penalty stays normal (not doubled).",
+      "Must be activated before choosing a question (high-stakes luck!): 2x points if correct; wrong-answer penalty stays normal. Cannot stack with The Pit.",
     timing: "BEFORE_QUESTION",
     requiresTimer: false,
     requiresTargetTeam: false,

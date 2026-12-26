@@ -502,4 +502,129 @@ describe("MindLoop API — Auth, Profile, Catalog & RBAC", () => {
       },
     });
   });
+
+  it("enforces Resend email verification gating for Online/QR rooms & community while allowing Shared Screen immediately", async () => {
+    const email = `verify-flow-${Date.now()}@mindloop.app`;
+    createdEmails.push(email);
+
+    const regRes = await app.inject({
+      method: "POST",
+      url: "/api/auth/register",
+      payload: {
+        firstName: "طارق",
+        lastName: "المتحقق",
+        email,
+        password: "Password@123",
+        preferredLang: "AR",
+      },
+    });
+    expect(regRes.statusCode).toBe(201);
+    const { token, user } = regRes.json();
+    expect(user.emailVerified).toBe(false);
+
+    // Fetch two verified categories
+    const catsRes = await app.inject({ method: "GET", url: "/api/catalog/categories?lang=AR" });
+    const subs = catsRes
+      .json()
+      .categories.flatMap((m: { subCategories: Array<{ id: string }> }) => m.subCategories);
+    const catA = subs[0].id;
+    const catB = subs[1].id;
+
+    // 1. Unverified user CAN play SHARED_SCREEN immediately!
+    const sharedRes = await app.inject({
+      method: "POST",
+      url: "/api/games",
+      headers: { Authorization: `Bearer ${token}` },
+      payload: {
+        name: "سهرة تجريبية بدون تفعيل",
+        settings: { mode: "SHARED_SCREEN", language: "AR" },
+        teams: [
+          { name: "أ", color: "#F97316", selectedCategoryIds: [catA], lifelines: ["THE_PIT"] },
+          { name: "ب", color: "#10B981", selectedCategoryIds: [catB], lifelines: ["SHIELD"] },
+        ],
+      },
+    });
+    expect(sharedRes.statusCode).toBe(201);
+    const sharedGameId = sharedRes.json().game.id;
+    await prisma.gameSession.delete({ where: { id: sharedGameId } });
+
+    // 2. Unverified user is BLOCKED from hosting ONLINE / TV_CONTROLLER / Arcade rooms & Community
+    const onlineBlocked = await app.inject({
+      method: "POST",
+      url: "/api/games",
+      headers: { Authorization: `Bearer ${token}` },
+      payload: {
+        name: "غرفة أونلاين محظورة",
+        settings: { mode: "ONLINE", language: "AR" },
+        teams: [
+          { name: "أ", color: "#F97316", selectedCategoryIds: [catA], lifelines: ["THE_PIT"] },
+          { name: "ب", color: "#10B981", selectedCategoryIds: [catB], lifelines: ["SHIELD"] },
+        ],
+      },
+    });
+    expect(onlineBlocked.statusCode).toBe(403);
+    expect(onlineBlocked.json().error).toBe("EMAIL_NOT_VERIFIED");
+
+    const arcadeBlocked = await app.inject({
+      method: "POST",
+      url: "/api/arcade/spy-loop/rooms",
+      headers: { Authorization: `Bearer ${token}` },
+      payload: { name: "جاسوس", language: "AR" },
+    });
+    expect(arcadeBlocked.statusCode).toBe(403);
+    expect(arcadeBlocked.json().error).toBe("EMAIL_NOT_VERIFIED");
+
+    // 3. Immediate resend hits 60s cooldown (429)
+    const cooldownRes = await app.inject({
+      method: "POST",
+      url: "/api/auth/resend-verification",
+      headers: { Authorization: `Bearer ${token}` },
+      payload: {},
+    });
+    expect(cooldownRes.statusCode).toBe(429);
+
+    // 4. Invalid token is rejected (400)
+    const badVerify = await app.inject({
+      method: "POST",
+      url: "/api/auth/verify-email",
+      payload: { token: "00000000000000000000000000000000" },
+    });
+    expect(badVerify.statusCode).toBe(400);
+
+    // 5. Valid token confirms emailVerified=true and unlocks Online/TV hosting!
+    const { generateEmailVerificationToken } = await import("./services/email.js");
+    const fresh = generateEmailVerificationToken();
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        emailVerificationTokenHash: fresh.tokenHash,
+        emailVerificationExpiresAt: fresh.expiresAt,
+      },
+    });
+
+    const okVerify = await app.inject({
+      method: "POST",
+      url: "/api/auth/verify-email",
+      payload: { token: fresh.rawToken },
+    });
+    expect(okVerify.statusCode).toBe(200);
+    expect(okVerify.json().user.emailVerified).toBe(true);
+
+    // 6. Now ONLINE room creation succeeds!
+    const onlineAllowed = await app.inject({
+      method: "POST",
+      url: "/api/games",
+      headers: { Authorization: `Bearer ${token}` },
+      payload: {
+        name: "غرفة أونلاين بعد التفعيل",
+        settings: { mode: "ONLINE", language: "AR" },
+        teams: [
+          { name: "أ", color: "#F97316", selectedCategoryIds: [catA], lifelines: ["THE_PIT"] },
+          { name: "ب", color: "#10B981", selectedCategoryIds: [catB], lifelines: ["SHIELD"] },
+        ],
+      },
+    });
+    expect(onlineAllowed.statusCode).toBe(201);
+    await prisma.gameSession.delete({ where: { id: onlineAllowed.json().game.id } });
+  });
 });

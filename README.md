@@ -6,12 +6,12 @@
   <h1>MindLoop</h1>
 
   <p>
-    <strong>Bilingual (Arabic RTL &amp; English LTR) multi-game party &amp; online trivia platform featuring 8 live real-time games, TV full-screen + smartphone QR controllers, 114 specialized categories, and an Admin &amp; Gemini AI moderation portal.</strong>
+    <strong>Bilingual (Arabic RTL &amp; English LTR) multi-game party &amp; online trivia platform featuring 8 live real-time games, TV full-screen + smartphone QR controllers, 119 specialized categories, Resend email verification, UploadThing cloud media, and an Admin &amp; Gemini AI moderation portal.</strong>
   </p>
 
   <p>
     <img src="https://img.shields.io/badge/Party_Games-8_Live_Multiplayer_Games-F59E0B?style=for-the-badge&logo=gamepad&logoColor=0B0F1A" alt="8 Live Multiplayer Games" />
-    <img src="https://img.shields.io/badge/Question_Bank-114_Categories_%C2%B7_5%2C400%2B_Questions-10B981?style=for-the-badge&logo=postgresql&logoColor=white" alt="114 Categories 5400+ Questions" />
+    <img src="https://img.shields.io/badge/Question_Bank-119_Categories_%C2%B7_5%2C640%2B_Questions-10B981?style=for-the-badge&logo=postgresql&logoColor=white" alt="119 Categories 5640+ Questions" />
     <img src="https://img.shields.io/badge/Localization-Arabic_RTL_%26_English_LTR-38BDF8?style=for-the-badge&logo=googletranslate&logoColor=0B0F1A" alt="Arabic RTL & English LTR" />
     <a href="https://www.moha5o.me">
       <img src="https://img.shields.io/badge/Portfolio-moha5o.me-18181B?style=for-the-badge&logo=aboutdotme&logoColor=white" alt="Portfolio" />
@@ -40,7 +40,7 @@ Engineered as a full-stack TypeScript monorepo (**Next.js 15 App Router**, **Fas
     <td width="25%" align="center">
       <img src="apps/web/public/images/games/trivia-board.jpg" alt="Trivia Board 100-800" />
       <br />
-      <sub><strong>Trivia Board (100–800)</strong><br />2–6 Teams · 10 Lifelines · 114 Categories</sub>
+      <sub><strong>Trivia Board (100–800)</strong><br />2–6 Teams · 10 Lifelines · 119 Categories</sub>
     </td>
     <td width="25%" align="center">
       <img src="apps/web/public/images/games/letter-rush.jpg" alt="Letter Rush Live" />
@@ -110,7 +110,7 @@ Engineered as a full-stack TypeScript monorepo (**Next.js 15 App Router**, **Fas
 
 | Game | Room Prefix | Players / Teams | Core Gameplay & Real-Time Anti-Cheat |
 | :--- | :---: | :---: | :--- |
-| **Trivia Board (100–800)** | 6-char | 2–6 Teams | 114 categories (450+ non-repeating games), 10 lifelines (The Pit, Shield, Pre-Question 2×, Steal, Block, 4 Choices, Swap, Hint, Double Answer, Extra Time), smart Arabic/English auto-grader, full unopened-tile spoiler stripping, and verified source links on every reveal |
+| **Trivia Board (100–800)** | 6-char | 2–6 Teams | 119 categories (470+ non-repeating games), 10 lifelines (Pre-Question The Pit & 2× Double Points, Shield, Steal, Block, 4 Choices, Swap, Hint, Double Answer, Extra Time), smart Arabic/English auto-grader, full unopened-tile spoiler stripping, and verified source links on every reveal |
 | **Letter Rush Live** | `LRxxxx` | 2–12 Players | Single QR for all players, spinning letter wheel, simultaneous phone typing, Arabic `ال` / hamza / taa-marbuta smart deduplication, STOP blitz countdown, Crowd Court voting, and optional Gemini AI referee |
 | **Hex Letters (5×5)** | `HXxxxx` | 2 Teams | 25-cell honeycomb grid where Red connects Top↔Bottom and Green connects Left↔Right via odd-r BFS path detection, buzzer + opponent steal mechanics, and Levenshtein typo-tolerant matching |
 | **Codenames Live** | `CNxxxx` | 4–12 Players | 25-word public TV grid with strictly isolated secret keycards sent **only** to active Spymasters after game start, live operative voting, emergency disconnected-Spymaster handoff, and cross-language/board-word clue validation |
@@ -123,7 +123,7 @@ Engineered as a full-stack TypeScript monorepo (**Next.js 15 App Router**, **Fas
 
 ## Key Capabilities
 
-- **Massive Verified Question Bank (114 Specialized Categories · 5,405 Arabic Questions)** — Covers Foreign TV Series (`Game of Thrones`, `Breaking Bad`, `Vikings`, `Prison Break`, `La Casa de Papel`, `Friends`, `Stranger Things`, `Peaky Blinders`, `Sherlock`, `The Walking Dead`, `Squid Game`), Film Universes (`Marvel`, `Spider-Man`, `DC`, `Harry Potter`, `Lord of the Rings`, `Star Wars`, `Nolan`, `Disney`), Dedicated Anime & Spacetoon (`One Piece`, `Naruto`, `Naruto Shippuden`, `Dragon Ball`, `Attack on Titan`, `Death Note`, `Hunter × Hunter`, `Demon Slayer`, `Jujutsu Kaisen`, `Detective Conan`, `Spacetoon`), Arab Drama, Religions, Sports, History, Geography, 14 Dedicated World Countries, Space, Physics/Chemistry, Biology, Medicine, Philosophy, Dinosaurs, Psychology, Mythology, Food/Coffee, Programming, Cars/Motorcycles/Aviation, Languages, Poetry, Proverbs, Riddles, Logic, and Gaming (`Minecraft`, `Fortnite`, `Roblox`, `GTA`, `Red Dead Redemption`, `FIFA/PES`). Every question ships with a live-verified clickable `sourceUrl` displayed on all reveal screens.
+- **Massive Verified Question Bank (119 Specialized Categories · 5,645 Arabic Questions)** — Covers Foreign TV Series (`Game of Thrones`, `Breaking Bad`, `Vikings`, `Prison Break`, `La Casa de Papel`, `Friends`, `Stranger Things`, `Peaky Blinders`, `Sherlock`, `The Walking Dead`, `Squid Game`), Film Universes (`Marvel`, `Spider-Man`, `DC`, `Harry Potter`, `Lord of the Rings`, `Star Wars`, `Nolan`, `Disney`), Dedicated Anime & Spacetoon (`One Piece`, `Naruto`, `Naruto Shippuden`, `Dragon Ball`, `Attack on Titan`, `Death Note`, `Hunter × Hunter`, `Demon Slayer`, `Jujutsu Kaisen`, `Detective Conan`, `Spacetoon`), Arab Drama, Religions, Sports, History, Geography, 14 Dedicated World Countries, Space, Physics/Chemistry, Biology, Medicine, Philosophy, Dinosaurs, Psychology, Mythology, Food/Coffee, Technology (`Apple`, `Tech World`, `PC & Hardware`, `Smartphones`, `Programming`), World Currencies, Cars/Motorcycles/Aviation, Languages, Poetry, Proverbs, Riddles, Logic, and Gaming (`Minecraft`, `Fortnite`, `Roblox`, `GTA`, `Red Dead Redemption`, `FIFA/PES`). Every question ships with a live-verified clickable `sourceUrl` displayed on all reveal screens.
 - **Hardened Real-Time Engine & Anti-Cheat** — Socket.IO handshake JWT authentication prevents anonymous TV hijacking; every game enforces per-viewer server-side state projection so answers, secret cards, Spymaster keycards, and referee sheets never leak over the wire; automatic controller handoff (`ensureLiveController`), player kick controls, and abandoned-room garbage collection prevent deadlocks.
 - **3-Role RBAC, User Inspector & Audit Trail** — Clean 3-tier hierarchy (`PLAYER`, `ADMIN`, `SUPER_ADMIN`): Admins manage users (profile details, email/phone verification, credits, suspension with instant `tokenVersion` JWT revocation), question CRUD, rich media uploads (magic-byte verified), reports with credit refunds, and community moderation; **Super Admin exclusively** creates/manages Admin accounts and inspects the full searchable **Admin Audit Log**.
 - **Strict Community Content Governance & Gemini AI Studio** — Players can author new 12-question categories or contribute questions to existing verified categories, with all submissions queued strictly for Admin review (regular users cannot upload cover images to prevent abuse); Admins assign verified covers, trigger Gemini AI fact-checking/generation using a DB-managed API key, and reward creators with free game credits.
@@ -152,9 +152,10 @@ flowchart LR
         AI["Gemini AI Fact-Check\n& Question Generator"]
     end
 
-    subgraph Storage["Data & Persistence"]
-        PG[("PostgreSQL 16\nPrisma ORM")]
-        FS["Local Media Store\nMagic-Byte Verified Uploads"]
+    subgraph Storage["Cloud Data, Media & Email"]
+        PG[("Neon PostgreSQL 16\nPrisma ORM")]
+        UT["UploadThing CDN\nMagic-Byte Verified Uploads"]
+        RS["Resend Email API\nAccount Verification"]
     end
 
     TV <-->|"REST + Socket.IO"| WS
@@ -169,7 +170,8 @@ flowchart LR
     REST --> PG
     WS --> PG
     REST --> AI
-    REST --> FS
+    REST --> UT
+    REST --> RS
 ```
 
 ---
@@ -207,10 +209,16 @@ MindLoop/
    ```bash
    npm run dev
    ```
-4. **Build & run the full automated verification suite (`38/38` tests across Game Engine, Auth/RBAC, Moderation, Media, and all 8 Games):**
+4. **Build & run the full automated verification suite (`39/39` tests across Game Engine, Auth/RBAC, Email Verification, Moderation, Media, and all 8 Games):**
    ```bash
    npm run build && npm run test
    ```
+
+### Cloud Production Deployment (`mindloop.moha5o.me`)
+
+- **Web Frontend (`apps/web`)**: Deploy on **Vercel** (`Root Directory: apps/web`) with custom domain `https://mindloop.moha5o.me`, setting `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_WS_URL` to `https://api.mindloop.moha5o.me`.
+- **Real-Time API & Socket.IO (`apps/api`)**: Deploy from this repo on **Railway** (`railway.json`) or **Render** (`render.yaml`) on `https://api.mindloop.moha5o.me` with `WEB_ORIGIN=https://mindloop.moha5o.me` and `COOKIE_DOMAIN=.moha5o.me`.
+- **Managed Cloud Services**: **Neon PostgreSQL** (`DATABASE_URL`), **UploadThing** (`UPLOADTHING_TOKEN`), and **Resend** (`RESEND_API_KEY`, `RESEND_FROM_EMAIL`).
 
 ---
 
@@ -234,12 +242,14 @@ MindLoop/
   <img src="https://img.shields.io/badge/JWT_%26_bcryptjs-18181B?style=for-the-badge&logo=jsonwebtokens&logoColor=white" alt="JWT & bcryptjs" />
 </p>
 
-### Database, AI & Testing
+### Database, Cloud, AI & Testing
 <p>
-  <img src="https://img.shields.io/badge/PostgreSQL_16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL 16" />
+  <img src="https://img.shields.io/badge/Neon_PostgreSQL-00E599?style=for-the-badge&logo=postgresql&logoColor=0B0F1A" alt="Neon PostgreSQL" />
   <img src="https://img.shields.io/badge/Prisma_ORM-2D3748?style=for-the-badge&logo=prisma&logoColor=white" alt="Prisma ORM" />
+  <img src="https://img.shields.io/badge/UploadThing-E11D48?style=for-the-badge&logo=cloud&logoColor=white" alt="UploadThing" />
+  <img src="https://img.shields.io/badge/Resend-000000?style=for-the-badge&logo=resend&logoColor=white" alt="Resend" />
   <img src="https://img.shields.io/badge/Google_Gemini_API-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Gemini API" />
-  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
+  <img src="https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel" />
   <img src="https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white" alt="Vitest" />
 </p>
 

@@ -6,7 +6,7 @@ import {
 } from "@mindloop/shared";
 import { prisma } from "../lib/prisma.js";
 import { AUTH_COOKIE_NAME } from "../lib/auth.js";
-import { requireAuth, type JwtPayload } from "../middleware/auth.js";
+import { requireAuth, requireVerifiedEmail, type JwtPayload } from "../middleware/auth.js";
 import { codenamesManager } from "../realtime/codenamesManager.js";
 
 const joinCodenamesSchema = z.object({
@@ -20,7 +20,7 @@ export async function codenamesRoutes(app: FastifyInstance): Promise<void> {
   // POST /api/arcade/codenames/rooms — Host creates a Codenames 5x5 room
   app.post(
     "/api/arcade/codenames/rooms",
-    { preHandler: [requireAuth] },
+    { preHandler: [requireAuth, requireVerifiedEmail] },
     async (request, reply) => {
       const parsed = createCodenamesRoomSchema.safeParse(request.body);
       if (!parsed.success) {

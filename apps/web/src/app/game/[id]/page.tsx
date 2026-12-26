@@ -272,6 +272,11 @@ export default function LiveGameArenaPage({
 
   const handleTriggerLifeline = (teamId: string, lifelineId: LifelineId) => {
     const def = LIFELINES[lifelineId];
+    if (def.requiresTargetTeam) {
+      setPendingTargetAction({ teamId, lifelineId });
+      return;
+    }
+
     if (
       board.phase === "BOARD" &&
       (lifelineId === "SHIELD" || lifelineId === "DOUBLE_POINTS")
@@ -293,11 +298,6 @@ export default function LiveGameArenaPage({
                 : "⚡ Double Points (2×) armed — pick your question now!",
         }
       );
-      return;
-    }
-
-    if (def.requiresTargetTeam) {
-      setPendingTargetAction({ teamId, lifelineId });
       return;
     }
 
@@ -332,6 +332,19 @@ export default function LiveGameArenaPage({
         lifelineId,
         targetTeamId,
       });
+      return;
+    }
+    if (board.phase === "BOARD" && lifelineId === "THE_PIT") {
+      const targetName =
+        board.teams.find((t) => t.id === targetTeamId)?.name || "";
+      commitTransition(
+        (s) => activatePreQuestionLifeline(s, teamId, "THE_PIT", targetTeamId),
+        {
+          toastMessage: isAr
+            ? `🔥 تم تفعيل الحفرة ضد ${targetName} — اختر سؤالك الآن!`
+            : `🔥 The Pit armed against ${targetName} — pick your question now!`,
+        }
+      );
       return;
     }
     commitTransition(

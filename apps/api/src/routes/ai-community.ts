@@ -23,6 +23,7 @@ import { config } from "../config.js";
 import {
   requireAuth,
   requirePermission,
+  requireVerifiedEmail,
   writeAuditLog,
 } from "../middleware/auth.js";
 import {
@@ -372,11 +373,11 @@ export async function aiAndCommunityRoutes(app: FastifyInstance): Promise<void> 
   // COMMUNITY CATEGORIES & USER QUESTIONS (STRICT ADMIN MODERATION!)
   // ============================================================
 
-  // POST /api/community/categories — Any logged-in player proposes a 12-question category.
+  // POST /api/community/categories — Verified players propose a 12-question category.
   // STRICT SAFETY: Users CANNOT choose cover images (Admin sets cover) and ALL submissions stay PENDING until Admin approves!
   app.post(
     "/api/community/categories",
-    { preHandler: [requireAuth] },
+    { preHandler: [requireAuth, requireVerifiedEmail] },
     async (request, reply) => {
       const parsed = createCommunityCategorySchema.safeParse(request.body);
       if (!parsed.success) {
@@ -459,10 +460,10 @@ export async function aiAndCommunityRoutes(app: FastifyInstance): Promise<void> 
     }
   );
 
-  // POST /api/community/questions — Any logged-in player proposes 1-12 new questions to an EXISTING verified category!
+  // POST /api/community/questions — Verified players propose 1-12 new questions to an EXISTING verified category!
   app.post(
     "/api/community/questions",
-    { preHandler: [requireAuth] },
+    { preHandler: [requireAuth, requireVerifiedEmail] },
     async (request, reply) => {
       const parsed = submitCommunityQuestionsSchema.safeParse(request.body);
       if (!parsed.success) {

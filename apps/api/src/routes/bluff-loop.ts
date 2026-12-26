@@ -6,7 +6,7 @@ import {
 } from "@mindloop/shared";
 import { prisma } from "../lib/prisma.js";
 import { AUTH_COOKIE_NAME } from "../lib/auth.js";
-import { requireAuth, type JwtPayload } from "../middleware/auth.js";
+import { requireAuth, requireVerifiedEmail, type JwtPayload } from "../middleware/auth.js";
 import { bluffLoopManager } from "../realtime/bluffLoopManager.js";
 
 const joinBluffSchema = z.object({
@@ -17,7 +17,7 @@ const joinBluffSchema = z.object({
 export async function bluffLoopRoutes(app: FastifyInstance): Promise<void> {
   app.post(
     "/api/arcade/bluff-loop/rooms",
-    { preHandler: [requireAuth] },
+    { preHandler: [requireAuth, requireVerifiedEmail] },
     async (request, reply) => {
       const parsed = createBluffLoopRoomSchema.safeParse(request.body);
       if (!parsed.success) {

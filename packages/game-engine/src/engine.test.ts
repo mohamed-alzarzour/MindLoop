@@ -146,12 +146,20 @@ describe("MindLoop Game Engine — 800 Tier, Scoring & All 10 Lifelines", () => 
     expect(selectTile(anyCat, "cat-2-200-L").phase).toBe("QUESTION_OPEN");
   });
 
-  it("handles THE PIT: success deducts from opponent, failure deducts from activator, and SHIELD blocks it!", () => {
+  it("handles Pre-Question THE PIT: success deducts from opponent, failure deducts from activator, SHIELD blocks it, and cannot stack with DOUBLE_POINTS!", () => {
     // 1. Success without Shield (with allowNegativeScore=true)
     let s1 = makeBoard({ allowNegativeScore: true });
     s1 = adjustScoreManual(s1, "t2", 200);
+    s1 = activatePreQuestionLifeline(s1, "t1", "THE_PIT", "t2");
+    expect(s1.teams[0].pitTargetTeamId).toBe("t2");
+    // Cannot stack DOUBLE_POINTS when THE_PIT is already armed!
+    expect(() => activatePreQuestionLifeline(s1, "t1", "DOUBLE_POINTS")).toThrow(
+      /combine/i
+    );
     s1 = selectTile(s1, "cat-1-400-L");
-    s1 = activateQuestionLifeline(s1, "t1", "THE_PIT", "t2");
+    expect(s1.teams[0].pitTargetTeamId).toBeNull();
+    expect(s1.activeQuestion?.pitActivatorTeamId).toBe("t1");
+    expect(s1.activeQuestion?.pitTargetTeamId).toBe("t2");
     s1 = revealAnswer(s1);
     s1 = awardQuestion(s1, "t1");
     expect(s1.teams[0].score).toBe(400);
@@ -161,8 +169,8 @@ describe("MindLoop Game Engine — 800 Tier, Scoring & All 10 Lifelines", () => 
     let s2 = makeBoard({ allowNegativeScore: true });
     s2 = adjustScoreManual(s2, "t2", 500);
     s2 = activatePreQuestionLifeline(s2, "t2", "SHIELD");
+    s2 = activatePreQuestionLifeline(s2, "t1", "THE_PIT", "t2");
     s2 = selectTile(s2, "cat-1-400-L");
-    s2 = activateQuestionLifeline(s2, "t1", "THE_PIT", "t2");
     s2 = revealAnswer(s2);
     s2 = awardQuestion(s2, "t1");
     expect(s2.teams[0].score).toBe(400);
@@ -173,11 +181,18 @@ describe("MindLoop Game Engine — 800 Tier, Scoring & All 10 Lifelines", () => 
     // 3. Failure on THE PIT with allowNegativeScore=false floors at 0
     let s3 = makeBoard({ allowNegativeScore: false });
     s3 = adjustScoreManual(s3, "t1", 100);
+    s3 = activatePreQuestionLifeline(s3, "t1", "THE_PIT", "t2");
     s3 = selectTile(s3, "cat-1-600-L");
-    s3 = activateQuestionLifeline(s3, "t1", "THE_PIT", "t2");
     s3 = revealAnswer(s3);
     s3 = awardQuestion(s3, null);
     expect(s3.teams[0].score).toBe(0);
+
+    // 4. Cannot stack THE_PIT when DOUBLE_POINTS is already armed!
+    let s4 = makeBoard();
+    s4 = activatePreQuestionLifeline(s4, "t1", "DOUBLE_POINTS");
+    expect(() => activatePreQuestionLifeline(s4, "t1", "THE_PIT", "t2")).toThrow(
+      /combine/i
+    );
   });
 
   it("handles Swap Question (backup pool), Multiple Choice, Hint, Double Answer, Block, Steal, and Extra Time", () => {
@@ -213,13 +228,14 @@ describe("MindLoop Game Engine — 800 Tier, Scoring & All 10 Lifelines", () => 
     expect(s.teams[1].score).toBe(400);
   });
 
-  it("forbids EXTRA_TIME when timer is disabled, and forbids SHIELD or DOUBLE_POINTS during question", () => {
+  it("forbids EXTRA_TIME when timer is disabled, and forbids SHIELD, DOUBLE_POINTS, or THE_PIT during question", () => {
     let s = makeBoard({ timerEnabled: false });
     expect(s.teams[0].lifelines.some((l) => l.id === "EXTRA_TIME")).toBe(false);
 
     s = selectTile(s, "cat-1-100-L");
     expect(() => activateQuestionLifeline(s, "t1", "SHIELD")).toThrow(/BEFORE/i);
     expect(() => activateQuestionLifeline(s, "t1", "DOUBLE_POINTS")).toThrow(/BEFORE/i);
+    expect(() => activateQuestionLifeline(s, "t1", "THE_PIT", "t2")).toThrow(/BEFORE/i);
   });
 
   it("deducts ONLY normal (non-doubled) penalty when a team misses a pre-armed DOUBLE_POINTS question", () => {

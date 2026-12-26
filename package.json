@@ -8,7 +8,10 @@
   ],
   "scripts": {
     "build:packages": "npm run build -w @mindloop/shared && npm run build -w @mindloop/game-engine",
-    "build": "npm run build:packages && npm run build -w @mindloop/api && npm run build -w @mindloop/web",
+    "build:api": "npm run build:packages && npm run db:generate && npm run build -w @mindloop/api",
+    "build:web": "npm run build:packages && npm run build -w @mindloop/web",
+    "start:api": "npm run start -w @mindloop/api",
+    "build": "npm run build:api && npm run build -w @mindloop/web",
     "dev:api": "npm run dev -w @mindloop/api",
     "dev:web": "npm run dev -w @mindloop/web",
     "dev:stop": "fuser -k 3000/tcp 4100/tcp 2>/dev/null || true; sleep 0.5",

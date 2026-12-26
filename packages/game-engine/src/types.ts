@@ -61,6 +61,7 @@ export interface EngineTeam {
   lifelines: TeamLifelineSlot[];
   shieldActive: boolean;
   doublePointsActive?: boolean;
+  pitTargetTeamId?: string | null;
 }
 
 export interface ActiveQuestionState {

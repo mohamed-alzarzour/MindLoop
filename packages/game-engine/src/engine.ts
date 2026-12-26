@@ -63,6 +63,7 @@ export function createInitialBoardState(params: {
         .map((id) => ({ id, used: false })),
       shieldActive: false,
       doublePointsActive: false,
+      pitTargetTeamId: null,
     };
   });
 
@@ -94,13 +95,15 @@ export function canTeamPickCategory(
 }
 
 /**
- * Activate a pre-question lifeline (SHIELD or DOUBLE_POINTS — both MUST be activated BEFORE opening a question).
- * DOUBLE_POINTS can only be armed by the current turn team right before picking their tile (high-stakes luck!).
+ * Activate a pre-question lifeline (SHIELD, DOUBLE_POINTS, or THE_PIT — ALL MUST be activated BEFORE opening a question).
+ * DOUBLE_POINTS and THE_PIT can only be armed by the current turn team right before picking their tile,
+ * and are mutually exclusive before the same question for game balance.
  */
 export function activatePreQuestionLifeline(
   state: GameBoardState,
   teamId: string,
-  lifelineId: LifelineId
+  lifelineId: LifelineId,
+  targetTeamId?: string
 ): GameBoardState {
   if (state.phase !== "BOARD") {
     throw new GameEngineError(
@@ -108,10 +111,14 @@ export function activatePreQuestionLifeline(
       "Pre-question lifelines can only be activated on the board before opening a question"
     );
   }
-  if (lifelineId !== "SHIELD" && lifelineId !== "DOUBLE_POINTS") {
+  if (
+    lifelineId !== "SHIELD" &&
+    lifelineId !== "DOUBLE_POINTS" &&
+    lifelineId !== "THE_PIT"
+  ) {
     throw new GameEngineError(
       "NOT_PRE_QUESTION",
-      "Only Shield and Double Points can be activated before a question opens"
+      "Only Shield, Double Points, and The Pit can be activated before a question opens"
     );
   }
 
@@ -147,27 +154,86 @@ export function activatePreQuestionLifeline(
     return { ...state, teams: nextTeams };
   }
 
-  // DOUBLE_POINTS — must be armed by the active turn team before picking a tile!
+  // DOUBLE_POINTS & THE_PIT — must be armed by the active turn team before picking a tile, mutually exclusive!
   const currentTurnTeam = getCurrentTurnTeam(state);
   if (team.id !== currentTurnTeam.id) {
     throw new GameEngineError(
       "NOT_YOUR_TURN",
-      "Double Points can only be activated by the team whose turn it is before choosing a question"
+      lifelineId === "THE_PIT"
+        ? "The Pit can only be activated by the team whose turn it is before choosing a question"
+        : "Double Points can only be activated by the team whose turn it is before choosing a question"
+    );
+  }
+
+  if (lifelineId === "DOUBLE_POINTS") {
+    if (team.doublePointsActive) {
+      throw new GameEngineError(
+        "DOUBLE_POINTS_ALREADY_ACTIVE",
+        "Double Points is already armed for the next question"
+      );
+    }
+    if (team.pitTargetTeamId) {
+      throw new GameEngineError(
+        "PRE_QUESTION_CONFLICT",
+        "Cannot combine Double Points and The Pit before the same question"
+      );
+    }
+    const slotIdx = team.lifelines.findIndex(
+      (l) => l.id === "DOUBLE_POINTS" && !l.used
+    );
+    if (slotIdx === -1) {
+      throw new GameEngineError(
+        "LIFELINE_UNAVAILABLE",
+        "Double Points lifeline not available"
+      );
+    }
+
+    const nextTeams = state.teams.map((t, i) => {
+      if (i !== teamIdx) return t;
+      return {
+        ...t,
+        doublePointsActive: true,
+        lifelines: t.lifelines.map((l, li) =>
+          li === slotIdx ? { ...l, used: true } : l
+        ),
+      };
+    });
+
+    return {
+      ...state,
+      teams: nextTeams,
+    };
+  }
+
+  // THE_PIT pre-question activation
+  if (team.pitTargetTeamId) {
+    throw new GameEngineError(
+      "THE_PIT_ALREADY_ACTIVE",
+      "The Pit is already armed for the next question"
     );
   }
   if (team.doublePointsActive) {
     throw new GameEngineError(
-      "DOUBLE_POINTS_ALREADY_ACTIVE",
-      "Double Points is already armed for the next question"
+      "PRE_QUESTION_CONFLICT",
+      "Cannot combine The Pit and Double Points before the same question"
     );
   }
-  const slotIdx = team.lifelines.findIndex(
-    (l) => l.id === "DOUBLE_POINTS" && !l.used
+  if (!targetTeamId || targetTeamId === teamId) {
+    throw new GameEngineError(
+      "TARGET_REQUIRED",
+      "The Pit requires selecting an opponent team"
+    );
+  }
+  if (!state.teams.some((t) => t.id === targetTeamId)) {
+    throw new GameEngineError("TARGET_NOT_FOUND", "Target opponent team not found");
+  }
+  const pitSlotIdx = team.lifelines.findIndex(
+    (l) => l.id === "THE_PIT" && !l.used
   );
-  if (slotIdx === -1) {
+  if (pitSlotIdx === -1) {
     throw new GameEngineError(
       "LIFELINE_UNAVAILABLE",
-      "Double Points lifeline not available"
+      "The Pit lifeline not available"
     );
   }
 
@@ -175,9 +241,9 @@ export function activatePreQuestionLifeline(
     if (i !== teamIdx) return t;
     return {
       ...t,
-      doublePointsActive: true,
+      pitTargetTeamId: targetTeamId,
       lifelines: t.lifelines.map((l, li) =>
-        li === slotIdx ? { ...l, used: true } : l
+        li === pitSlotIdx ? { ...l, used: true } : l
       ),
     };
   });
@@ -229,6 +295,11 @@ export function selectTile(
   }
 
   const armedDouble = Boolean(currentTeam.doublePointsActive);
+  const armedPitTarget = currentTeam.pitTargetTeamId || null;
+
+  const initialLog: string[] = [];
+  if (armedDouble) initialLog.push(`${currentTeam.name}:DOUBLE_POINTS`);
+  if (armedPitTarget) initialLog.push(`${currentTeam.name}:THE_PIT->${armedPitTarget}`);
 
   const activeQuestion: ActiveQuestionState = {
     tileId: tile.tileId,
@@ -242,23 +313,26 @@ export function selectTile(
     doublePointsTeamId: armedDouble ? currentTeam.id : null,
     doubleAnswerTeamId: null,
     attemptsRemaining: 1,
-    pitActivatorTeamId: null,
-    pitTargetTeamId: null,
+    pitActivatorTeamId: armedPitTarget ? currentTeam.id : null,
+    pitTargetTeamId: armedPitTarget,
     blockedTeamIds: [],
     stealingTeamId: null,
     choicesRevealed: false,
     hintRevealed: false,
     extraTimeAddedSeconds: 0,
     questionSwapped: false,
-    actionLog: armedDouble ? [`${currentTeam.name}:DOUBLE_POINTS`] : [],
+    actionLog: initialLog,
   };
 
-  // Consume the pre-armed doublePointsActive flag now that the question is opened
-  const nextTeams = armedDouble
-    ? state.teams.map((t) =>
-        t.id === currentTeam.id ? { ...t, doublePointsActive: false } : t
-      )
-    : state.teams;
+  // Consume the pre-armed doublePointsActive / pitTargetTeamId flags now that the question is opened
+  const nextTeams =
+    armedDouble || armedPitTarget
+      ? state.teams.map((t) =>
+          t.id === currentTeam.id
+            ? { ...t, doublePointsActive: false, pitTargetTeamId: null }
+            : t
+        )
+      : state.teams;
 
   return {
     ...state,
@@ -296,6 +370,13 @@ export function activateQuestionLifeline(
     throw new GameEngineError(
       "DOUBLE_POINTS_BEFORE_ONLY",
       "Double Points must be activated BEFORE choosing the question"
+    );
+  }
+
+  if (lifelineId === "THE_PIT") {
+    throw new GameEngineError(
+      "THE_PIT_BEFORE_ONLY",
+      "The Pit must be activated BEFORE choosing the question"
     );
   }
 
@@ -392,28 +473,6 @@ export function activateQuestionLifeline(
       }
       aq.extraTimeAddedSeconds += EXTRA_TIME_BONUS_SECONDS;
       aq.actionLog.push(`${team.name}:EXTRA_TIME:+${EXTRA_TIME_BONUS_SECONDS}s`);
-      break;
-    }
-
-    case "THE_PIT": {
-      if (aq.pitActivatorTeamId) {
-        throw new GameEngineError(
-          "LIFELINE_ALREADY_ACTIVE",
-          "The Pit has already been activated on this question"
-        );
-      }
-      if (!targetTeamId || targetTeamId === teamId) {
-        throw new GameEngineError(
-          "TARGET_REQUIRED",
-          "The Pit requires selecting an opponent team"
-        );
-      }
-      if (!state.teams.some((t) => t.id === targetTeamId)) {
-        throw new GameEngineError("TARGET_NOT_FOUND", "Target opponent team not found");
-      }
-      aq.pitActivatorTeamId = teamId;
-      aq.pitTargetTeamId = targetTeamId;
-      aq.actionLog.push(`${team.name}:THE_PIT->${targetTeamId}`);
       break;
     }
 
@@ -636,6 +695,7 @@ export function awardQuestion(
       score: nextScore,
       shieldActive: false,
       doublePointsActive: false,
+      pitTargetTeamId: null,
     };
   });
 

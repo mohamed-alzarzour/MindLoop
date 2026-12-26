@@ -6,7 +6,7 @@ import {
 } from "@mindloop/shared";
 import { prisma } from "../lib/prisma.js";
 import { AUTH_COOKIE_NAME } from "../lib/auth.js";
-import { requireAuth, type JwtPayload } from "../middleware/auth.js";
+import { requireAuth, requireVerifiedEmail, type JwtPayload } from "../middleware/auth.js";
 import { auctionManager } from "../realtime/auctionManager.js";
 
 const joinAuctionSchema = z.object({
@@ -18,7 +18,7 @@ const joinAuctionSchema = z.object({
 export async function auctionRoutes(app: FastifyInstance): Promise<void> {
   app.post(
     "/api/arcade/auction/rooms",
-    { preHandler: [requireAuth] },
+    { preHandler: [requireAuth, requireVerifiedEmail] },
     async (request, reply) => {
       const parsed = createAuctionRoomSchema.safeParse(request.body);
       if (!parsed.success) {

@@ -6,7 +6,7 @@ import {
 } from "@mindloop/shared";
 import { prisma } from "../lib/prisma.js";
 import { AUTH_COOKIE_NAME } from "../lib/auth.js";
-import { requireAuth, type JwtPayload } from "../middleware/auth.js";
+import { requireAuth, requireVerifiedEmail, type JwtPayload } from "../middleware/auth.js";
 import { hexLettersManager } from "../realtime/hexLettersManager.js";
 
 const joinHexSchema = z.object({
@@ -19,7 +19,7 @@ export async function hexLettersRoutes(app: FastifyInstance): Promise<void> {
   // POST /api/arcade/hex-letters/rooms — Host creates a 5x5 Hex Letters room
   app.post(
     "/api/arcade/hex-letters/rooms",
-    { preHandler: [requireAuth] },
+    { preHandler: [requireAuth, requireVerifiedEmail] },
     async (request, reply) => {
       const parsed = createHexLettersRoomSchema.safeParse(request.body);
       if (!parsed.success) {

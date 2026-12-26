@@ -3,6 +3,7 @@ import { Cairo, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/providers/AppProvider";
 import { Navbar } from "@/components/Navbar";
+import { EmailVerifyBanner } from "@/components/EmailVerifyBanner";
 
 const cairo = Cairo({
   subsets: ["arabic", "latin"],
@@ -37,6 +38,7 @@ export default function RootLayout({
       <body className="antialiased">
         <AppProvider>
           <Navbar />
+          <EmailVerifyBanner />
           <main className="min-h-[calc(100vh-4rem)]">{children}</main>
         </AppProvider>
       </body>

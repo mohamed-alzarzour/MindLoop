@@ -96,6 +96,19 @@ export function TeamScoreDock({
                     {isAr ? "دبل 2× جاهز" : "2× Armed"}
                   </span>
                 )}
+                {team.pitTargetTeamId && (
+                  <span
+                    className="text-[10px] font-extrabold px-2 py-0.5 rounded-full inline-flex items-center gap-1"
+                    style={{
+                      backgroundColor:
+                        "color-mix(in srgb, var(--ml-danger) 22%, transparent)",
+                      color: "var(--ml-danger)",
+                    }}
+                  >
+                    <Flame className="w-3 h-3" />
+                    {isAr ? "حفرة جاهزة" : "Pit Armed"}
+                  </span>
+                )}
                 {team.shieldActive && (
                   <span
                     className="text-[10px] font-extrabold px-2 py-0.5 rounded-full inline-flex items-center gap-1"
@@ -170,13 +183,22 @@ export function TeamScoreDock({
                 {team.lifelines.map((slot) => {
                   const def = LIFELINES[slot.id];
                   const isPreQuestion =
-                    slot.id === "SHIELD" || slot.id === "DOUBLE_POINTS";
+                    slot.id === "SHIELD" ||
+                    slot.id === "DOUBLE_POINTS" ||
+                    slot.id === "THE_PIT";
                   const clickable =
                     !slot.used &&
                     !isBlocked &&
                     ((phase === "BOARD" &&
-                      (slot.id === "SHIELD" ||
-                        (slot.id === "DOUBLE_POINTS" && isCurrentTurn))) ||
+                      ((slot.id === "SHIELD" && !team.shieldActive) ||
+                        (slot.id === "DOUBLE_POINTS" &&
+                          isCurrentTurn &&
+                          !team.doublePointsActive &&
+                          !team.pitTargetTeamId) ||
+                        (slot.id === "THE_PIT" &&
+                          isCurrentTurn &&
+                          !team.pitTargetTeamId &&
+                          !team.doublePointsActive))) ||
                       (phase === "QUESTION_OPEN" && !isPreQuestion));
 
                   return (

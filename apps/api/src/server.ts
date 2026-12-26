@@ -1,6 +1,7 @@
 import { Server as SocketIOServer } from "socket.io";
 import { buildApp } from "./app.js";
 import { config } from "./config.js";
+import { isOriginAllowed } from "./lib/cors.js";
 import { attachSocketAuthMiddleware } from "./realtime/socketAuth.js";
 import { OnlineRoomManager } from "./realtime/roomManager.js";
 import { letterRushManager } from "./realtime/letterRushManager.js";
@@ -17,13 +18,7 @@ async function start() {
   const io = new SocketIOServer(app.server, {
     cors: {
       origin: (origin, cb) => {
-        if (!origin) return cb(null, true);
-        if (
-          origin === config.webOrigin ||
-          /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|100\.\d+\.\d+\.\d+):\d+$/.test(
-            origin
-          )
-        ) {
+        if (isOriginAllowed(origin)) {
           return cb(null, true);
         }
         return cb(new Error("Not allowed by Socket CORS"), false);
